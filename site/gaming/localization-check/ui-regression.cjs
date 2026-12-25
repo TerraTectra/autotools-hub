@@ -14,7 +14,7 @@ const radio=[new Element(),new Element()];radio[0].value='translation';radio[1].
 let blob=null;
 const document={getElementById:get,querySelector:()=>radio.find(x=>x.checked),querySelectorAll:()=>radio,createElement:()=>new Element(),createTextNode:s=>s};
 const context={document,TerraLocalization:core,URL:{createObjectURL:x=>{blob=x;return 'blob:test'},revokeObjectURL(){}},Blob,setTimeout:()=>{},console};
-vm.runInNewContext(fs.readFileSync('checker-ui.js','utf8'),context);
+vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'checker-ui.js'),'utf8'),context);
 let n=0;
 function check(name,callback){callback();n++;console.log('PASS '+name)}
 get('source').value=JSON.stringify({a:'%player_name% joined the village.'});get('translation').value=JSON.stringify({a:'%player_name% присоединяется к деревне.'});
