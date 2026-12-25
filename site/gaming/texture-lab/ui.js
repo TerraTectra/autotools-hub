@@ -1,0 +1,17 @@
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id),api=TextureLab;let ops=[];
+const help={multiply:"Multiply RGB by a chosen color; alpha is unchanged.",screen:"Lighten with the inverse of multiply; alpha is unchanged.",opacity:"Multiply existing alpha by ratio / 255, rounded.",invert:"Invert only selected color or alpha channels.",noalpha:"Replace alpha with 255; hidden colors can reappear.",makealpha:"Only pixels with exactly matching RGB become transparent.",transform:"Rearrange pixels without changing their RGBA values."};
+function current(){let n=$("operation").value;return {name:n,value:n==="opacity"?Number($("opacity").value):n==="invert"?$("invert").value:n==="transform"?$("transform").value:$("color").value}}
+function controls(){const n=$("operation").value;for(const [id,show] of [["colorbox",["multiply","screen","makealpha"].includes(n)],["opacitybox",n==="opacity"],["invertbox",n==="invert"],["transformbox",n==="transform"]])$(id).hidden=!show;$("ophelp").textContent=help[n];$("opnum").value=$("opacity").value}
+function render(){const root=$("steps");root.replaceChildren();let imgs=api.stages(ops);imgs.forEach((img,i)=>{const card=document.createElement("article");card.className="step";const title=document.createElement("strong");title.textContent=i?("Step "+i):"Original";const grid=document.createElement("div");grid.className="pixels";grid.setAttribute("role","img");grid.setAttribute("aria-label",i?("Preview after "+api.opString(ops[i-1])):"Original sample texture");grid.style.gridTemplateColumns="repeat("+img.w+",1fr)";for(let n=0;n<img.p.length;n+=4){let px=document.createElement("span");px.style.backgroundColor="rgba("+img.p.slice(n,n+3).join(",")+","+(img.p[n+3]/255)+")";grid.append(px)}const desc=document.createElement("small");desc.textContent=i?api.opString(ops[i-1]):"8 × 8 synthetic pixels";card.append(title,grid,desc);root.append(card)});try{$("expression").value=api.expression($("filename").value,ops);$("copy").disabled=false}catch(e){$("expression").value="";$("copy").disabled=true;$("status").textContent=e.message}$("add").disabled=ops.length>=8;$("undo").disabled=ops.length===0;}
+$("operation").addEventListener("change",controls);$("opacity").addEventListener("input",controls);
+$("filename").addEventListener("input",()=>{$("status").textContent="";render()});
+$("add").addEventListener("click",()=>{if(ops.length<8){let op=current();try{api.opString(op);ops.push(op);$("status").textContent=ops.length+" of 8 steps";render()}catch(e){$("status").textContent=e.message}}});
+$("undo").addEventListener("click",()=>{ops.pop();$("status").textContent="Last step removed";render()});
+$("reset").addEventListener("click",()=>{ops=[];$("status").textContent="Reset to original";render()});
+$("preset1").addEventListener("click",()=>{ops=[{name:"multiply",value:"#81cfa5"},{name:"opacity",value:127}];$("status").textContent="Tint + fade example";render()});
+$("preset2").addEventListener("click",()=>{ops=[{name:"makealpha",value:"#f5e08e"},{name:"transform",value:"R90"},{name:"noalpha"}];$("status").textContent="Transparency + rotation example";render()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("expression").value);$("status").textContent="Copied"}catch(_){$("expression").focus();$("expression").select();$("status").textContent="Copy the selected text manually"}});
+controls();render();
+})();
