@@ -1,0 +1,575 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Tectra Hotkey Workbench · OpenTTD 16.0</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#17232e;--line:#354b5b;--text:#eff6fa;--muted:#a9becb;--accent:#65d8ae;--danger:#ffac99;--warn:#ffd58b;font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}main,header,footer{max-width:1180px;padding:24px;margin:auto}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:0 0 8px}h2{font-size:1.2rem;margin:0 0 12px}h3{font-size:1.05rem;margin:0 0 8px}p{margin:6px 0;color:var(--muted)}section{border-top:1px solid var(--line);padding:22px 0}main{padding-top:0}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.controls label{flex:1;min-width:150px}label{display:block;color:var(--muted);font-size:.875rem}input,select,button,textarea{font:inherit;font-size:.95rem;color:var(--text);border:1px solid var(--line);border-radius:5px;background:#1f303e;padding:9px 10px;max-width:100%}input:not([type=file]),select{display:block;width:100%;margin-top:5px}textarea{display:block;width:100%;min-height:110px;max-width:760px;resize:vertical;font-family:ui-monospace,Consolas,monospace;margin:6px 0}input[type=file]{display:block;margin:6px 0;width:100%;max-width:520px}button{cursor:pointer;min-height:40px}button:hover:not(:disabled){border-color:var(--accent)}button.primary{background:var(--accent);color:#08261d;border-color:transparent;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.small{font-size:.85rem}code,.mono{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}code{color:#d7edf6}.stats{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0}.stats strong{font-size:1.25rem;color:var(--accent)}.stats span{display:block;color:var(--muted);font-size:.85rem}.tablebox{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:.88rem;table-layout:fixed}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{position:sticky;top:0;background:#243543;z-index:1}th:nth-child(1){width:39%}th:nth-child(2){width:35%}th:nth-child(3){width:26%}td button{font-size:.8rem;min-height:34px;padding:6px 8px}.tag{display:block;font-size:.78rem;color:var(--muted)}.danger{color:var(--danger)}.warn{color:var(--warn)}.success{color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#binding{font-family:ui-monospace,Consolas,monospace}#selected{overflow-wrap:anywhere}.review-list{max-height:220px;overflow:auto;margin:8px 0;padding-left:22px;overflow-wrap:anywhere}.review-list li{margin:4px 0}details{margin-top:12px}summary{cursor:pointer;color:var(--accent)}[hidden]{display:none!important}.status{min-height:1.5em;color:var(--accent);overflow-wrap:anywhere}footer{font-size:.83rem;color:var(--muted);padding-top:0}#language{width:auto} @media(max-width:770px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap}main,header,footer{padding:16px}th,td{padding:8px 5px}table{font-size:.82rem}.tablebox{max-height:350px}.controls label{min-width:120px}.stats{gap:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><header><div><h1 data-t="title">Hotkey Workbench</h1><p data-t="subtitle">Edit a copy of OpenTTD 16.0 hotkeys.cfg without touching your game.</p></div><label><span data-t="language">Language</span><select id="language"><option value="en">English</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="es">Español</option><option value="zh-Hans">简体中文</option></select></label></header>
+<main><section><h2 data-t="load">1. Import a copy</h2><label><span data-t="pick">Choose hotkeys.cfg</span><input id="file" type="file" accept=".cfg,.txt,text/plain"></label><button id="demo" data-t="demo"></button><details id="pasteDetails"><summary data-t="pasteTitle"></summary><label><span data-t="pasteLabel"></span><textarea id="pasteText" spellcheck="false" autocomplete="off"></textarea></label><p class="small" data-t="pasteNote"></p><button id="pasteImport" data-t="pasteImport" disabled></button></details><p class="warn small" id="demoNote" data-t="demoNote" hidden></p><p class="small" data-t="local"></p><p class="small" data-t="findfile"></p><p id="fileStatus" role="status" class="status"></p><div id="statistics" hidden><div class="stats"><div><strong id="known">0</strong><span data-t="loaded"></span></div><div><strong id="unknown">0</strong><span data-t="unknown"></span></div><div><strong id="missing">0</strong><span data-t="missing"></span></div></div><p id="missingNote" class="warn small" data-t="missingNote" hidden></p><button id="discard" data-t="discard" disabled></button></div></section>
+<section id="workspace" hidden><h2 data-t="edit"></h2><div class="grid"><div><div class="controls"><label><span data-t="search"></span><input id="search" type="search" autocomplete="off"></label><label><span data-t="group"></span><select id="group"></select></label><label><span data-t="filter"></span><select id="filter"><option value="all" data-t="allActions"></option><option value="changed" data-t="changed"></option><option value="invalid" data-t="invalid"></option><option value="unbound" data-t="unbound"></option></select></label></div><div class="tablebox"><table><thead><tr><th data-t="action"></th><th data-t="binding"></th><th data-t="state"></th></tr></thead><tbody id="actions"></tbody></table><p id="empty" data-t="none" hidden></p></div></div>
+<div class="panel"><h3 id="selected" data-t="select"></h3><div id="editor" hidden><p><span data-t="original"></span>: <code id="original"></code></p><label><span data-t="newBinding"></span><input id="binding" type="text" autocomplete="off" spellcheck="false" maxlength="1023" aria-describedby="format"></label><p id="format" class="small" data-t="format"></p><p id="validity" class="status" role="status"></p><div class="actions"><button id="apply" class="primary" data-t="apply"></button><button id="unbind" data-t="clear"></button><button id="revert" data-t="revert"></button></div></div></div></div></section>
+<section id="review" hidden><h2 data-t="review"></h2><p id="counts"></p><p id="draft" class="warn" data-t="draft" hidden></p><ul id="diff" class="review-list"></ul><ul id="invalidList" class="review-list danger"></ul><details id="warningDetails"><summary id="warningSummary"></summary><p class="small" data-t="overlapNote"></p><p id="warningLimit" class="small" data-t="overlapLimit" hidden></p><ul class="review-list" id="warnings"></ul></details><div class="actions"><button class="primary" id="download" data-t="download" disabled></button></div><p class="status" id="downloadStatus" role="status"></p></section></main>
+<footer><span data-t="limits"></span><p>Tectra · 0.1.0 · MIT · AI-generated code / translations.</p></footer>
+<script>/* Tectra Hotkey Workbench: independently implemented conservative OpenTTD 16.0
+ * configuration editor. No network, filesystem writes, or game automation.
+ * MIT; generated with AI. Supported names are from engine-generated schema.
+ */
+(function(root){
+  "use strict";
+  const enc=new TextEncoder();
+  const LIMIT=262144, MODS=['GLOBAL','SHIFT','CTRL','ALT','META'];
+  const KEYS=new Set(('ESC BACKSPACE INS DEL PAGEUP PAGEDOWN END HOME RETURN SPACE F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 BACKQUOTE PAUSE NUM_DIV NUM_MUL NUM_MINUS NUM_PLUS NUM_ENTER NUM_DOT SLASH SEMICOLON EQUALS L_BRACKET BACKSLASH R_BRACKET SINGLEQUOTE COMMA PERIOD MINUS').split(' '));
+  const ALIASES=new Map([['/','SLASH'],[';','SEMICOLON'],['=','EQUALS'],['[','L_BRACKET'],['\\','BACKSLASH'],[']','R_BRACKET'],["'",'SINGLEQUOTE'],['.','PERIOD'],['-','MINUS']]);
+  const trim=s=>s.replace(/^[ \t]+|[ \t]+$/g,'');
+  const fail=(code,line=0)=>{const e=new Error(code+(line?' (line '+line+')':''));e.code=code;e.line=line;throw e;};
+  const parseBinding=(raw,imported=false)=>{
+    if(typeof raw!=='string') return {ok:false,code:'type'};
+    if(raw.length>1023)return {ok:false,code:'line-too-long'};
+    if(/[\x00-\x1f\x7f]/.test(raw.replace(/\t/g,''))) return {ok:false,code:'control'};
+    if(/[^\x20-\x7e\t]/.test(raw))return {ok:false,code:'unsupported-key'};
+    let s=trim(raw);if(!s)return {ok:true,canonical:'',combos:[],duplicates:0};
+    if(imported&&s.startsWith('"')){
+      if(!s.endsWith('"')||s.length<2)return {ok:false,code:'quote'};
+      s=trim(s.slice(1,-1));if(!s)return {ok:true,canonical:'',combos:[],duplicates:0};
+    } else if(imported&&s.startsWith('='))return {ok:false,code:'bare-equals'};
+    if(s.includes('"'))return {ok:false,code:'quote'};
+    const combos=[],seen=new Set();let duplicates=0;
+    const alternatives=s.split(',');
+    if(alternatives.length>64)return {ok:false,code:'too-many-alternatives'};
+    for(const part of alternatives){
+      const parts=part.split('+').map(x=>trim(x).toUpperCase());
+      if(parts.some(x=>!x))return {ok:false,code:'empty-part'};
+      const mods=new Set();let key=null;
+      for(let token of parts){
+        if(MODS.includes(token)){
+          if(mods.has(token))return {ok:false,code:'duplicate-modifier'};
+          mods.add(token);continue;
+        }
+        token=ALIASES.get(token)??token;
+        if(!/^[A-Z0-9]$/.test(token)&&!KEYS.has(token))return {ok:false,code:'unsupported-key'};
+        if(key!==null)return {ok:false,code:'multiple-keys'};
+        key=token;
+      }
+      if(key===null)return {ok:false,code:'missing-key'};
+      const canonical=[...MODS.filter(x=>mods.has(x)),key].join('+');
+      if(seen.has(canonical)){duplicates++;continue;}seen.add(canonical);
+      const physical=[...MODS.filter(x=>x!=='GLOBAL'&&mods.has(x)),key].join('+');
+      combos.push({canonical,physical,global:mods.has('GLOBAL')});
+    }
+    return {ok:true,canonical:combos.map(x=>x.canonical).join(','),combos,duplicates};
+  };
+  function parseBytes(data,schema){
+    if(!(data instanceof Uint8Array))fail('bytes-required');
+    if(data.length===0||data.length>LIMIT)fail('file-size');
+    let text;
+    try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(data);}catch{fail('invalid-utf8');}
+    if(text.charCodeAt(0)===0xfeff)fail('bom');
+    if(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text))fail('control');
+    if(/\r(?!\n)/.test(text))fail('bare-cr');
+    const parts=text.match(/[^\r\n]*(?:\r\n|\n|$)/g).filter(Boolean);
+    const groups=new Map(),lines=[],rows=[],known=new Map(Object.entries(schema).map(([k,v])=>[k,new Set(v)]));
+    let group=null,knownCount=0;
+    for(let i=0;i<parts.length;i++){
+      const whole=parts[i],ending=whole.endsWith('\r\n')?'\r\n':whole.endsWith('\n')?'\n':'';
+      const body=ending?whole.slice(0,-ending.length):whole;
+      if(enc.encode(whole).length>1023)fail('line-too-long',i+1);
+      const line={whole,body,ending};lines.push(line);
+      const clean=trim(body);
+      if(!clean||clean.startsWith('#')||clean.startsWith(';'))continue;
+      if(clean.startsWith('[')){
+        const match=/^\[([^\[\]\r\n]+)\]$/.exec(clean);
+        if(!match||!match[1])fail('invalid-section',i+1);
+        group=match[1];
+        if(groups.has(group))fail('duplicate-section',i+1);
+        groups.set(group,new Set());continue;
+      }
+      if(group===null)fail('orphan-entry',i+1);
+      // Strict, documented subset. Unknown entries remain byte-identical.
+      const m=/^([ \t]*(?:"([^"\r\n]+)"|([A-Za-z0-9_.-]+))[ \t]*=[ \t]*)(.*)$/.exec(body);
+      if(!m)fail('unsupported-line',i+1);
+      const action=m[2]??m[3];
+      if(groups.get(group).has(action))fail('duplicate-action',i+1);
+      groups.get(group).add(action);
+      const editable=known.get(group)?.has(action)===true;
+      const parsed=editable?parseBinding(m[4],true):null;
+      if(editable)knownCount++;
+      rows.push({id:i,group,action,value:m[4],prefix:m[1],editable,parsed});
+    }
+    if(!knownCount)fail('no-known-bindings');
+    const missing=[];
+    for(const [g,actions] of known)for(const a of actions)if(!groups.get(g)?.has(a))missing.push({group:g,action:a});
+    return {text,lines,rows,missing,knownCount,unknownCount:rows.length-knownCount};
+  }
+  function evaluate(doc,edits=[]){
+    const changed=new Map(),byId=new Map(doc.rows.map(r=>[r.id,r]));
+    const invalid=[],items=[],diff=[];
+    if(!Array.isArray(edits)||edits.length>doc.knownCount)fail('edit-list');
+    for(const edit of edits){
+      if(!edit||!Number.isInteger(edit.id)||!byId.get(edit.id)?.editable)fail('unknown-edit');
+      if(changed.has(edit.id))fail('duplicate-edit');
+      if(typeof edit.value!=='string')fail('edit-type');
+      changed.set(edit.id,edit.value);
+    }
+    for(const row of doc.rows){
+      if(!row.editable)continue;
+      const has=changed.has(row.id),parsed=has?parseBinding(changed.get(row.id)):row.parsed;
+      if(!parsed.ok){invalid.push({id:row.id,group:row.group,action:row.action,code:parsed.code});continue;}
+      items.push({...row,parsed});
+      if(has){
+        const body=row.prefix+parsed.canonical;
+        if(enc.encode(body+doc.lines[row.id].ending).length>1023){
+          invalid.push({id:row.id,code:'line-too-long',group:row.group,action:row.action});continue;
+        }
+        if(body!==doc.lines[row.id].body)diff.push({id:row.id,group:row.group,action:row.action,before:row.value,after:parsed.canonical,body});
+      }
+    }
+    const index=new Map(),overlaps=[];let overlapCount=0;
+    for(const item of items){
+      // A local and GLOBAL form of the same physical key on one action
+      // represent one possible overlap with any other action, not two.
+      const physicalKeys=new Map();
+      for(const combo of item.parsed.combos)physicalKeys.set(combo.physical,(physicalKeys.get(combo.physical)??false)||combo.global);
+      for(const [physical,isGlobal] of physicalKeys){
+        if(!index.has(physical))index.set(physical,[]);
+        const previous=index.get(physical);
+        for(const other of previous){
+          if(other.group===item.group||other.global||isGlobal||other.group==='global'||item.group==='global'){
+            overlapCount++;
+            if(overlaps.length<500)overlaps.push({key:physical,kind:other.group===item.group?'same-context':'possible-global',a:{id:other.id,group:other.group,action:other.action},b:{id:item.id,group:item.group,action:item.action}});
+          }
+        }
+        previous.push({id:item.id,group:item.group,action:item.action,global:isGlobal});
+      }
+    }
+    return {invalid,overlaps,overlapCount,diff,missing:doc.missing,knownCount:doc.knownCount,unknownCount:doc.unknownCount};
+  }
+  function exportConfig(doc,edits=[]){
+    const result=evaluate(doc,edits);
+    if(result.invalid.length)fail('invalid-binding',result.invalid[0].id+1);
+    const changes=new Map(result.diff.map(d=>[d.id,d.body]));
+    const text=doc.lines.map((l,i)=>changes.has(i)?changes.get(i)+l.ending:l.whole).join('');
+    const bytes=enc.encode(text);if(bytes.length>LIMIT)fail('file-size');
+    return {...result,bytes};
+  }
+  const api=Object.freeze({parseBinding,parseBytes,evaluate,exportConfig,LIMIT});
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  else root.HotkeyCore=api;
+})(globalThis);
+</script><script>const SCHEMA={
+  "aidebug": [
+    "company_1",
+    "company_2",
+    "company_3",
+    "company_4",
+    "company_5",
+    "company_6",
+    "company_7",
+    "company_8",
+    "company_9",
+    "company_10",
+    "company_11",
+    "company_12",
+    "company_13",
+    "company_14",
+    "company_15",
+    "settings",
+    "game_script",
+    "reload",
+    "break_toggle",
+    "break_string",
+    "match_case",
+    "continue"
+  ],
+  "airtoolbar": [
+    "airport",
+    "demolish"
+  ],
+  "buildhouse": [
+    "focus_filter_box"
+  ],
+  "buildobject": [
+    "focus_filter_box"
+  ],
+  "buildrailstation": [
+    "focus_filter_box"
+  ],
+  "buildrailwaypoint": [
+    "focus_filter_box"
+  ],
+  "buildroadstop": [
+    "focus_filter_box"
+  ],
+  "buildroadwaypoint": [
+    "focus_filter_box"
+  ],
+  "buildtramstop": [
+    "focus_filter_box"
+  ],
+  "buildvehicle": [
+    "focus_filter_box"
+  ],
+  "dockstoolbar": [
+    "canal",
+    "lock",
+    "demolish",
+    "depot",
+    "dock",
+    "buoy",
+    "river",
+    "aqueduct"
+  ],
+  "global": [
+    "quit",
+    "abandon",
+    "console",
+    "bounding_boxes",
+    "dirty_blocks",
+    "widget_outlines",
+    "center",
+    "center_zoom",
+    "reset_object_to_place",
+    "delete_windows",
+    "delete_all_windows",
+    "delete_all_messages",
+    "refresh_screen",
+    "transparency_signs",
+    "transparency_trees",
+    "transparency_houses",
+    "transparency_industries",
+    "transparency_buildings",
+    "transparency_bridges",
+    "transparency_structures",
+    "transparency_catenary",
+    "transparency_loading",
+    "invisibility_signs",
+    "invisibility_trees",
+    "invisibility_houses",
+    "invisibility_industries",
+    "invisibility_buildings",
+    "invisibility_bridges",
+    "invisibility_structures",
+    "invisibility_catenary",
+    "transparency_toolbar",
+    "toggle_transparency",
+    "chat",
+    "chat_all",
+    "chat_company",
+    "chat_server",
+    "close_news",
+    "close_error"
+  ],
+  "industrydirectory": [
+    "focus_filter_box"
+  ],
+  "maintoolbar": [
+    "pause",
+    "fastforward",
+    "settings",
+    "saveload",
+    "load_game",
+    "smallmap",
+    "town_list",
+    "subsidies",
+    "station_list",
+    "finances",
+    "companies",
+    "story_book",
+    "goal_list",
+    "graphs",
+    "league",
+    "industry_list",
+    "train_list",
+    "roadveh_list",
+    "ship_list",
+    "aircraft_list",
+    "zoomin",
+    "zoomout",
+    "build_rail",
+    "build_road",
+    "build_tram",
+    "build_docks",
+    "build_airport",
+    "build_trees",
+    "music",
+    "ai_debug",
+    "small_screenshot",
+    "zoomedin_screenshot",
+    "defaultzoom_screenshot",
+    "giant_screenshot",
+    "cheats",
+    "terraform",
+    "extra_viewport",
+    "client_list",
+    "sign_list",
+    "land_info"
+  ],
+  "order": [
+    "skip",
+    "delete",
+    "goto",
+    "nonstop",
+    "fullload",
+    "unload",
+    "nearest_depot",
+    "always_service",
+    "transfer",
+    "no_unload",
+    "no_load"
+  ],
+  "railtoolbar": [
+    "build_ns",
+    "build_x",
+    "build_ew",
+    "build_y",
+    "autorail",
+    "demolish",
+    "depot",
+    "waypoint",
+    "station",
+    "signal",
+    "bridge",
+    "tunnel",
+    "remove",
+    "convert",
+    "prev_railtype",
+    "next_railtype",
+    "first_railtype",
+    "last_railtype"
+  ],
+  "roadtoolbar": [
+    "build_x",
+    "build_y",
+    "autoroad",
+    "demolish",
+    "depot",
+    "bus_station",
+    "truck_station",
+    "oneway",
+    "waypoint",
+    "bridge",
+    "tunnel",
+    "remove",
+    "convert",
+    "prev_roadtype",
+    "next_roadtype",
+    "first_roadtype",
+    "last_roadtype"
+  ],
+  "scenedit_maintoolbar": [
+    "pause",
+    "fastforward",
+    "settings",
+    "saveload",
+    "gen_land",
+    "gen_town",
+    "gen_industry",
+    "build_road",
+    "build_tram",
+    "build_docks",
+    "build_trees",
+    "build_sign",
+    "music",
+    "land_info",
+    "small_screenshot",
+    "zoomedin_screenshot",
+    "defaultzoom_screenshot",
+    "giant_screenshot",
+    "zoomin",
+    "zoomout",
+    "terraform",
+    "smallmap",
+    "extra_viewport"
+  ],
+  "signlist": [
+    "focus_filter_box"
+  ],
+  "terraform": [
+    "lower",
+    "raise",
+    "level",
+    "dynamite",
+    "buyland",
+    "trees",
+    "placesign",
+    "placeobject"
+  ],
+  "terraform_editor": [
+    "dynamite",
+    "lower",
+    "raise",
+    "level",
+    "rocky",
+    "desert",
+    "object"
+  ],
+  "towndirectory": [
+    "focus_filter_box"
+  ],
+  "tramtoolbar": [
+    "build_x",
+    "build_y",
+    "autoroad",
+    "demolish",
+    "depot",
+    "bus_station",
+    "truck_station",
+    "waypoint",
+    "bridge",
+    "tunnel",
+    "remove",
+    "convert",
+    "prev_tramtype",
+    "next_tramtype",
+    "first_tramtype",
+    "last_tramtype"
+  ],
+  "vehicleview": [
+    "honk"
+  ]
+}
+; const I18N={"en":{"title":"Hotkey Workbench","subtitle":"Edit a copy of OpenTTD 16.0 hotkeys.cfg without touching your game.","language":"Language","load":"1. Import a copy","pick":"Choose hotkeys.cfg","local":"Local only. No uploads, account, network or automatic file changes.","findfile":"Windows: Documents/OpenTTD; Linux: ~/.config/openttd. Close the game before replacing any file manually.","demo":"Try a demo (not for installation)","pasteTitle":"Import pasted text instead","pasteLabel":"Paste the complete hotkeys.cfg text","pasteNote":"Pasted text may normalize line endings. Use file import to preserve the original file bytes exactly. Do not paste passwords or other configuration files.","pasteImport":"Import text","demoDownloaded":"Demo download requested. Do not install this partial sample.","demoNote":"Demo: synthetic partial configuration. Do not install its export in the game.","noFile":"No file selected.","accepted":"Imported: {name}","discard":"Discard all changes","replaceConfirm":"Discard unsaved edits and open a different file?","loaded":"Supported actions","unknown":"Preserved unknown entries","missing":"Absent supported actions","missingNote":"Absent actions may use game defaults; overlap analysis is partial.","edit":"2. Find an action","search":"Search action or binding","group":"Context","all":"All contexts","filter":"Show","allActions":"All actions","changed":"Changed","invalid":"Invalid","unbound":"Unbound","action":"Action ID","binding":"Binding","state":"State","editAction":"Edit","original":"Original","select":"Select an action to edit.","newBinding":"New binding","format":"Examples: CTRL+T, SHIFT+F2. Separate alternatives with commas. Use US-QWERTY key names.","apply":"Apply edit","clear":"Unbind (remove all)","revert":"Revert action","valid":"Valid: {value}","emptyBind":"No binding","draft":"Apply or revert the selected draft before exporting.","draftConfirm":"Discard unapplied text?","none":"No matching actions.","review":"3. Review and export","changes":"Changes: {count}","errors":"Invalid actions: {count}","overlaps":"Possible overlaps: {count}","overlapNote":"Warnings are not proof of a conflict. Some keys are intentionally reused. GLOBAL may cross contexts.","overlapLimit":"Showing first 500 warnings.","overlapSame":"Same context","overlapGlobal":"Possible global overlap","noChanges":"No changes to export.","download":"Download edited copy","downloaded":"Download requested. Keep your original; rename the copy only when ready.","limits":"OpenTTD 16.0 only. Does not remap map scrolling or edit the game in real time. Offline experimental beta.","error":"Cannot use this file or binding: {reason}.","line":"Line {line}","badFile":"File could not be read.","errorReason":"Unsupported or malformed input","bom":"UTF-8 BOM is not supported; save a separate UTF-8 copy without BOM.","duplicate-section":"Duplicate section","duplicate-action":"Duplicate action ID","no-known-bindings":"No supported OpenTTD 16.0 actions found","file-size":"Empty file or file exceeds 256 KiB","invalid-utf8":"Not valid UTF-8","control":"Control characters are not supported","line-too-long":"Line exceeds game parser limit","missing-key":"A modifier needs a base key","unsupported-key":"Unsupported key name","empty-part":"Empty part between separators","duplicate-modifier":"Repeated modifier","multiple-keys":"Only one base key per combination","too-many-alternatives":"At most 64 alternatives"},"ru":{"title":"Редактор горячих клавиш","subtitle":"Редактируйте копию hotkeys.cfg OpenTTD 16.0, не затрагивая игру.","language":"Язык","load":"1. Загрузить копию","pick":"Выберите hotkeys.cfg","local":"Только на устройстве. Без загрузки в сеть, аккаунта и автоматической правки файлов.","findfile":"Windows: Документы/OpenTTD; Linux: ~/.config/openttd. Закройте игру перед ручной заменой файла.","demo":"Демо (не устанавливайте в игру)","pasteTitle":"Вставить текст вместо файла","pasteLabel":"Вставьте весь текст hotkeys.cfg","pasteNote":"При вставке могут измениться окончания строк. Для точного сохранения исходных байтов используйте импорт файла. Не вставляйте пароли или другие конфиги.","pasteImport":"Импортировать текст","demoDownloaded":"Запрошено скачивание демо. Не устанавливайте этот неполный пример.","demoNote":"Демо: неполная тестовая конфигурация. Не устанавливайте её экспорт в игру.","noFile":"Файл не выбран.","accepted":"Загружен: {name}","discard":"Сбросить все изменения","replaceConfirm":"Отменить несохранённые правки и открыть другой файл?","loaded":"Известные действия","unknown":"Неизвестные строки сохранены","missing":"Отсутствующие действия","missingNote":"Отсутствующие действия могут использовать стандартные клавиши; анализ пересечений неполный.","edit":"2. Найти действие","search":"Поиск действия или клавиши","group":"Контекст","all":"Все контексты","filter":"Показать","allActions":"Все действия","changed":"Изменённые","invalid":"Ошибки","unbound":"Без клавиши","action":"Код действия","binding":"Клавиши","state":"Статус","editAction":"Править","original":"Исходное","select":"Выберите действие.","newBinding":"Новое сочетание","format":"Примеры: CTRL+T, SHIFT+F2. Альтернативы через запятую. Имена клавиш — US-QWERTY.","apply":"Применить","clear":"Убрать все клавиши","revert":"Вернуть исходное","valid":"Допустимо: {value}","emptyBind":"Нет клавиш","draft":"Примените или отмените текущее изменение перед экспортом.","draftConfirm":"Отменить неприменённый текст?","none":"Ничего не найдено.","review":"3. Проверка и экспорт","changes":"Изменений: {count}","errors":"Ошибки: {count}","overlaps":"Возможные пересечения: {count}","overlapNote":"Предупреждения не доказывают конфликт. Некоторые сочетания намеренно повторяются. GLOBAL может действовать в разных контекстах.","overlapLimit":"Первые 500 предупреждений.","overlapSame":"Один контекст","overlapGlobal":"Возможное глобальное пересечение","noChanges":"Нет изменений для экспорта.","download":"Скачать изменённую копию","downloaded":"Загрузка копии запрошена. Сохраните исходник; переименуйте копию только когда будете готовы.","limits":"Только OpenTTD 16.0. Не меняет прокрутку карты или игру в реальном времени. Офлайн-тестовая версия.","error":"Файл или сочетание не принято: {reason}.","line":"Строка {line}","badFile":"Не удалось прочитать файл.","errorReason":"Неподдерживаемый или некорректный формат","bom":"UTF-8 с BOM не поддерживается; сохраните отдельную копию UTF-8 без BOM.","duplicate-section":"Повтор раздела","duplicate-action":"Повтор действия","no-known-bindings":"Нет известных действий OpenTTD 16.0","file-size":"Пустой файл или больше 256 КиБ","invalid-utf8":"Некорректный UTF-8","control":"Управляющие символы не поддерживаются","line-too-long":"Строка превышает лимит парсера игры","missing-key":"Модификатору нужна основная клавиша","unsupported-key":"Неподдерживаемая клавиша","empty-part":"Пустая часть между разделителями","duplicate-modifier":"Повтор модификатора","multiple-keys":"Одна основная клавиша на сочетание","too-many-alternatives":"Не более 64 альтернатив"},"de":{"title":"Hotkey-Werkbank","subtitle":"Bearbeite eine Kopie der hotkeys.cfg von OpenTTD 16.0, ohne das Spiel zu verändern.","language":"Sprache","load":"1. Kopie importieren","pick":"hotkeys.cfg auswählen","local":"Nur lokal. Keine Uploads, kein Konto, kein Netzwerk, keine automatischen Dateiänderungen.","findfile":"Windows: Dokumente/OpenTTD; Linux: ~/.config/openttd. Spiel vor der manuellen Ersetzen der Datei schließen.","demo":"Demo ausprobieren (nicht installieren)","pasteTitle":"Text statt Datei importieren","pasteLabel":"Vollständigen Text der hotkeys.cfg einfügen","pasteNote":"Beim Einfügen können Zeilenenden normalisiert werden. Dateiimport erhält die Originalbytes exakt. Keine Passwörter oder anderen Konfigurationsdateien einfügen.","pasteImport":"Text importieren","demoDownloaded":"Demo-Download angefordert. Dieses Teilbeispiel nicht installieren.","demoNote":"Demo: synthetische Teilkonfiguration. Export nicht im Spiel installieren.","noFile":"Keine Datei ausgewählt.","accepted":"Importiert: {name}","discard":"Alle Änderungen verwerfen","replaceConfirm":"Ungespeicherte Änderungen verwerfen und andere Datei öffnen?","loaded":"Unterstützte Aktionen","unknown":"Unbekannte Einträge erhalten","missing":"Fehlende unterstützte Aktionen","missingNote":"Fehlende Aktionen können Standardtasten nutzen; Überlappungsprüfung ist unvollständig.","edit":"2. Aktion finden","search":"Aktion oder Belegung suchen","group":"Kontext","all":"Alle Kontexte","filter":"Anzeigen","allActions":"Alle Aktionen","changed":"Geändert","invalid":"Ungültig","unbound":"Nicht belegt","action":"Aktions-ID","binding":"Belegung","state":"Status","editAction":"Bearbeiten","original":"Original","select":"Wähle eine Aktion.","newBinding":"Neue Belegung","format":"Beispiele: CTRL+T, SHIFT+F2. Alternativen mit Komma trennen. US-QWERTY-Tastennamen.","apply":"Übernehmen","clear":"Alle Belegungen entfernen","revert":"Aktion zurücksetzen","valid":"Gültig: {value}","emptyBind":"Keine Belegung","draft":"Entwurf vor dem Export übernehmen oder zurücksetzen.","draftConfirm":"Nicht übernommenen Text verwerfen?","none":"Keine passenden Aktionen.","review":"3. Prüfen und exportieren","changes":"Änderungen: {count}","errors":"Ungültige Aktionen: {count}","overlaps":"Mögliche Überschneidungen: {count}","overlapNote":"Warnungen beweisen keinen Konflikt. Manche Tasten werden bewusst wiederverwendet. GLOBAL kann kontextübergreifend wirken.","overlapLimit":"Erste 500 Warnungen angezeigt.","overlapSame":"Gleicher Kontext","overlapGlobal":"Mögliche globale Überschneidung","noChanges":"Keine Änderungen zum Exportieren.","download":"Bearbeitete Kopie herunterladen","downloaded":"Download der bearbeiteten Kopie angefordert. Original behalten; Kopie erst bei Bedarf umbenennen.","limits":"Nur OpenTTD 16.0. Keine Kartenbewegung oder Echtzeitänderung im Spiel. Experimentelle Offline-Beta.","error":"Datei oder Belegung nicht nutzbar: {reason}.","line":"Zeile {line}","badFile":"Datei konnte nicht gelesen werden.","errorReason":"Nicht unterstützte oder fehlerhafte Eingabe","bom":"UTF-8-BOM nicht unterstützt; separate UTF-8-Kopie ohne BOM speichern.","duplicate-section":"Doppelter Abschnitt","duplicate-action":"Doppelte Aktions-ID","no-known-bindings":"Keine unterstützten OpenTTD-16.0-Aktionen gefunden","file-size":"Datei leer oder größer als 256 KiB","invalid-utf8":"Ungültiges UTF-8","control":"Steuerzeichen werden nicht unterstützt","line-too-long":"Zeile überschreitet Parser-Limit","missing-key":"Modifikator benötigt eine Basistaste","unsupported-key":"Nicht unterstützte Taste","empty-part":"Leerer Teil zwischen Trennzeichen","duplicate-modifier":"Wiederholter Modifikator","multiple-keys":"Nur eine Basistaste pro Kombination","too-many-alternatives":"Höchstens 64 Alternativen"},"es":{"title":"Editor de atajos","subtitle":"Edita una copia de hotkeys.cfg de OpenTTD 16.0 sin tocar el juego.","language":"Idioma","load":"1. Importar una copia","pick":"Elegir hotkeys.cfg","local":"Solo en tu dispositivo. Sin subir archivos, cuenta, red ni cambios automáticos.","findfile":"Windows: Documentos/OpenTTD; Linux: ~/.config/openttd. Cierra el juego antes de sustituir un archivo manualmente.","demo":"Probar demo (no instalar)","pasteTitle":"Importar texto en lugar de archivo","pasteLabel":"Pega todo el texto de hotkeys.cfg","pasteNote":"Pegar texto puede normalizar los saltos de línea. Usa la importación de archivo para conservar los bytes exactos. No pegues contraseñas ni otros archivos de configuración.","pasteImport":"Importar texto","demoDownloaded":"Descarga demo solicitada. No instales este ejemplo parcial.","demoNote":"Demo: configuración parcial de prueba. No instales su exportación en el juego.","noFile":"Ningún archivo seleccionado.","accepted":"Importado: {name}","discard":"Descartar todos los cambios","replaceConfirm":"¿Descartar cambios y abrir otro archivo?","loaded":"Acciones compatibles","unknown":"Entradas desconocidas conservadas","missing":"Acciones compatibles ausentes","missingNote":"Las acciones ausentes pueden usar valores predeterminados; el análisis es parcial.","edit":"2. Buscar una acción","search":"Buscar acción o atajo","group":"Contexto","all":"Todos los contextos","filter":"Mostrar","allActions":"Todas las acciones","changed":"Modificadas","invalid":"Inválidas","unbound":"Sin asignar","action":"ID de acción","binding":"Atajo","state":"Estado","editAction":"Editar","original":"Original","select":"Selecciona una acción.","newBinding":"Nuevo atajo","format":"Ejemplos: CTRL+T, SHIFT+F2. Separa alternativas con comas. Nombres de teclas US-QWERTY.","apply":"Aplicar cambio","clear":"Quitar todos los atajos","revert":"Restaurar acción","valid":"Válido: {value}","emptyBind":"Sin atajo","draft":"Aplica o restaura el borrador antes de exportar.","draftConfirm":"¿Descartar texto sin aplicar?","none":"No hay coincidencias.","review":"3. Revisar y exportar","changes":"Cambios: {count}","errors":"Acciones inválidas: {count}","overlaps":"Posibles coincidencias: {count}","overlapNote":"Los avisos no prueban un conflicto. Algunas teclas se reutilizan intencionadamente. GLOBAL puede cruzar contextos.","overlapLimit":"Se muestran los primeros 500 avisos.","overlapSame":"Mismo contexto","overlapGlobal":"Posible coincidencia global","noChanges":"No hay cambios para exportar.","download":"Descargar copia editada","downloaded":"Descarga de la copia editada solicitada. Conserva el original; renombra la copia cuando estés listo.","limits":"Solo OpenTTD 16.0. No reasigna el desplazamiento del mapa ni edita el juego en tiempo real. Beta experimental sin conexión.","error":"No se puede usar el archivo o atajo: {reason}.","line":"Línea {line}","badFile":"No se pudo leer el archivo.","errorReason":"Entrada no compatible o incorrecta","bom":"No se admite BOM UTF-8; guarda una copia UTF-8 sin BOM.","duplicate-section":"Sección duplicada","duplicate-action":"ID de acción duplicado","no-known-bindings":"No se encontraron acciones compatibles de OpenTTD 16.0","file-size":"Archivo vacío o superior a 256 KiB","invalid-utf8":"UTF-8 no válido","control":"No se admiten caracteres de control","line-too-long":"La línea supera el límite del analizador","missing-key":"El modificador necesita una tecla base","unsupported-key":"Tecla no compatible","empty-part":"Parte vacía entre separadores","duplicate-modifier":"Modificador repetido","multiple-keys":"Solo una tecla base por combinación","too-many-alternatives":"Máximo 64 alternativas"},"zh-Hans":{"title":"快捷键工作台","subtitle":"编辑 OpenTTD 16.0 的 hotkeys.cfg 副本，不改动游戏。","language":"语言","load":"1. 导入副本","pick":"选择 hotkeys.cfg","local":"仅在本地处理。无需上传、账号或网络，不自动改动文件。","findfile":"Windows：文档/OpenTTD；Linux：~/.config/openttd。手动替换文件前关闭游戏。","demo":"试玩示例（请勿安装）","pasteTitle":"改为导入粘贴文本","pasteLabel":"粘贴完整的 hotkeys.cfg 文本","pasteNote":"粘贴文本可能会规范化换行符。若要精确保留原始文件字节，请使用文件导入。请勿粘贴密码或其他配置文件。","pasteImport":"导入文本","demoDownloaded":"已请求下载示例。请勿安装此不完整示例。","demoNote":"示例：模拟的部分配置。请勿将导出文件安装到游戏。","noFile":"未选择文件。","accepted":"已导入：{name}","discard":"放弃全部更改","replaceConfirm":"放弃未保存的编辑并打开其他文件？","loaded":"支持的操作","unknown":"保留未知条目","missing":"缺少的已知操作","missingNote":"缺失操作可能使用游戏默认值；重叠分析不完整。","edit":"2. 查找操作","search":"搜索操作或按键","group":"上下文","all":"所有上下文","filter":"显示","allActions":"全部操作","changed":"已更改","invalid":"无效","unbound":"未绑定","action":"操作 ID","binding":"绑定","state":"状态","editAction":"编辑","original":"原始","select":"选择要编辑的操作。","newBinding":"新绑定","format":"示例：CTRL+T, SHIFT+F2。多个绑定用逗号分隔。使用美式 QWERTY 键名。","apply":"应用更改","clear":"解除所有绑定","revert":"恢复操作","valid":"有效：{value}","emptyBind":"未绑定","draft":"导出前应用或撤销当前草稿。","draftConfirm":"放弃未应用的文本？","none":"没有匹配的操作。","review":"3. 审核并导出","changes":"更改：{count}","errors":"无效操作：{count}","overlaps":"可能重叠：{count}","overlapNote":"警告不代表确定冲突。有些键有意复用。GLOBAL 可能跨上下文。","overlapLimit":"显示前 500 条警告。","overlapSame":"相同上下文","overlapGlobal":"可能全局重叠","noChanges":"无更改可导出。","download":"下载编辑后的副本","downloaded":"已请求下载编辑副本。保留原始文件；准备就绪后再重命名副本。","limits":"仅限 OpenTTD 16.0。不修改地图滚动或实时游戏。离线实验版。","error":"无法使用此文件或绑定：{reason}。","line":"第 {line} 行","badFile":"无法读取文件。","errorReason":"不支持或格式错误的输入","bom":"不支持 UTF-8 BOM；请另存无 BOM 的 UTF-8 副本。","duplicate-section":"重复区段","duplicate-action":"重复操作 ID","no-known-bindings":"未找到受支持的 OpenTTD 16.0 操作","file-size":"文件为空或超过 256 KiB","invalid-utf8":"无效 UTF-8","control":"不支持控制字符","line-too-long":"行超出游戏解析器限制","missing-key":"修饰键需要主键","unsupported-key":"不支持的键名","empty-part":"分隔符之间为空","duplicate-modifier":"重复修饰键","multiple-keys":"每个组合仅一个主键","too-many-alternatives":"最多 64 个备选绑定"}}; 'use strict';
+const $=id=>document.getElementById(id);
+let lang='en',doc=null,edits=new Map(),selected=null,initialDraft='',fileName='',readIssue=null,readGeneration=0,downloaded=false,isDemo=false;
+const t=(key,data={})=>(I18N[lang][key]??I18N.en[key]??key).replace(/\{(\w+)\}/g,(_,k)=>String(data[k]??''));
+const put=(id,v)=>$(id).textContent=v;
+const show=(id,b)=>$(id).hidden=!b;
+const list=(id,lines)=>{const box=$(id);box.replaceChildren();for(const line of lines){const li=document.createElement('li');li.textContent=line;box.append(li)}};
+const reason=e=>t(I18N.en[e?.code]?e.code:'errorReason')+(e?.line?' · '+t('line',{line:e.line}):'')+(e?.code?' ['+e.code+']':'');
+const rowById=id=>doc?.rows.find(r=>r.id===id&&r.editable);
+const valueFor=row=>edits.has(row.id)?edits.get(row.id):row.value;
+const parsedFor=row=>edits.has(row.id)?HotkeyCore.parseBinding(edits.get(row.id)):row.parsed;
+const dirty=()=>selected!==null&&$('binding').value!==initialDraft;
+const payload=()=>[...edits].map(([id,value])=>({id,value}));
+const labelRow=r=>r.group+' / '+r.action;
+function setFileStatus(){
+  $('fileStatus').className='status'+(readIssue?' danger':'');
+  put('fileStatus',readIssue?t('error',{reason:reason(readIssue)}):doc?t('accepted',{name:fileName}):t('noFile'));
+}
+function updateLabels(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(n=>{if(n.id!=='selected')n.textContent=t(n.dataset.t)});
+  $('search').placeholder=t('search');
+  setFileStatus();renderGroups();renderAll();put('downloadStatus',downloaded?t(isDemo?'demoDownloaded':'downloaded'):'');
+}
+function renderGroups(){
+  const old=$('group').value;
+  $('group').replaceChildren(new Option(t('all'),'all'));
+  if(doc)for(const group of [...new Set(doc.rows.filter(r=>r.editable).map(r=>r.group))])$('group').append(new Option(group,group));
+  if([...$('group').options].some(o=>o.value===old))$('group').value=old;
+}
+function resetEditor(){
+  selected=null;initialDraft='';$('binding').value='';show('editor',false);put('selected',t('select'));
+}
+function selectRow(row){
+  if(selected===row.id)return;
+  if(dirty()&&!window.confirm(t('draftConfirm')))return;
+  selected=row.id;initialDraft=edits.has(row.id)?edits.get(row.id):row.parsed.ok?row.parsed.canonical:row.value;
+  $('binding').value=initialDraft;renderRows();updateEditor();updateReview();$('binding').focus();
+}
+function updateEditor(){
+  const row=rowById(selected);
+  show('editor',!!row);
+  if(!row){put('selected',t('select'));return}
+  put('selected',labelRow(row));put('original',row.value||t('emptyBind'));
+  const parsed=HotkeyCore.parseBinding($('binding').value);
+  put('validity',parsed.ok?t('valid',{value:parsed.canonical||t('emptyBind')}):t('error',{reason:reason(parsed)}));
+  $('validity').className=parsed.ok?'status':'status danger';
+  $('binding').setAttribute('aria-invalid',String(!parsed.ok));
+  $('apply').disabled=!parsed.ok||!dirty();
+  $('revert').disabled=!dirty()&&!edits.has(row.id);
+}
+function renderRows(){
+  const body=$('actions');body.replaceChildren();
+  if(!doc)return;
+  const q=$('search').value.toLowerCase(),group=$('group').value,filter=$('filter').value;
+  const rows=doc.rows.filter(r=>r.editable).filter(r=>{
+    const v=valueFor(r),parsed=parsedFor(r);
+    return (group==='all'||r.group===group)&&(!q||(labelRow(r)+' '+v).toLowerCase().includes(q))&&
+      (filter==='all'||filter==='changed'&&edits.has(r.id)||filter==='invalid'&&!parsed.ok||filter==='unbound'&&parsed.ok&&!parsed.canonical);
+  });
+  const frag=document.createDocumentFragment();
+  for(const row of rows){
+    const tr=document.createElement('tr');if(selected===row.id)tr.setAttribute('aria-current','true');
+    const td1=document.createElement('td'),td2=document.createElement('td'),td3=document.createElement('td');
+    let name=document.createElement('code');name.textContent=row.action;td1.append(name);
+    let ctx=document.createElement('span');ctx.className='tag';ctx.textContent=row.group;td1.append(ctx);
+    td2.className='mono';const val=valueFor(row);td2.textContent=val||t('emptyBind');
+    let parsed=parsedFor(row);
+    let status=document.createElement('span');status.className='tag'+(!parsed.ok?' danger':edits.has(row.id)?' success':'');
+    status.textContent=!parsed.ok?t('invalid'):edits.has(row.id)?t('changed'):'';
+    td3.append(status);
+    const button=document.createElement('button');button.type='button';button.textContent=t('editAction');button.setAttribute('aria-label',t('editAction')+' '+labelRow(row));button.dataset.row=String(row.id);button.addEventListener('click',()=>selectRow(row));td3.append(button);tr.append(td1,td2,td3);frag.append(tr);
+  }
+  body.append(frag);show('empty',rows.length===0);
+}
+function updateReview(){
+  if(!doc)return;
+  const result=HotkeyCore.evaluate(doc,payload());
+  put('counts',t('changes',{count:result.diff.length})+' · '+t('errors',{count:result.invalid.length}));
+  list('diff',result.diff.length?result.diff.map(r=>labelRow(r)+': '+(r.before||t('emptyBind'))+' → '+(r.after||t('emptyBind'))):[t('noChanges')]);
+  list('invalidList',result.invalid.map(r=>labelRow(r)+' · '+reason(r)));
+  put('warningSummary',t('overlaps',{count:result.overlapCount}));show('warningLimit',result.overlapCount>result.overlaps.length);
+  list('warnings',result.overlaps.map(w=>w.key+' · '+labelRow(w.a)+' / '+labelRow(w.b)+' · '+t(w.kind==='same-context'?'overlapSame':'overlapGlobal')));
+  show('draft',dirty());
+  $('download').disabled=dirty()||result.invalid.length!==0||result.diff.length===0;
+  $('discard').disabled=!edits.size&&!dirty();
+}
+function renderAll(){
+  const active=!!doc;show('demoNote',active&&isDemo);show('statistics',active);show('workspace',active);show('review',active);
+  if(!active)return;
+  put('known',doc.knownCount);put('unknown',doc.unknownCount);put('missing',doc.missing.length);show('missingNote',doc.missing.length>0);
+  renderRows();updateEditor();updateReview();
+}
+function applyValue(value){
+  const row=rowById(selected);if(!row)return;
+  const parsed=HotkeyCore.parseBinding(value);if(!parsed.ok)return;
+  // A semantic return to the original leaves the exact original bytes intact.
+  if(row.parsed.ok&&parsed.canonical===row.parsed.canonical)edits.delete(row.id);else edits.set(row.id,parsed.canonical);
+  initialDraft=parsed.canonical;$('binding').value=initialDraft;downloaded=false;put('downloadStatus','');renderAll();
+}
+$('language').addEventListener('change',()=>{lang=$('language').value;updateLabels()});
+$('file').addEventListener('change',async()=>{
+  const file=$('file').files[0];if(!file)return;
+  if((edits.size||dirty())&&!window.confirm(t('replaceConfirm'))){$('file').value='';return}
+  const generation=++readGeneration;doc=null;isDemo=false;edits.clear();resetEditor();readIssue=null;fileName='';downloaded=false;put('downloadStatus','');renderAll();
+  try{
+    if(file.size===0||file.size>HotkeyCore.LIMIT)throw {code:'file-size'};
+    const bytes=new Uint8Array(await file.arrayBuffer());if(generation!==readGeneration)return;
+    doc=HotkeyCore.parseBytes(bytes,SCHEMA);fileName=file.name;
+  }catch(e){if(generation!==readGeneration)return;readIssue=e.code?e:{code:'badFile'};doc=null}
+  $('search').value='';$('filter').value='all';renderGroups();$('group').value='all';renderAll();setFileStatus();$('file').value='';
+});
+$('demo').addEventListener('click',()=>{
+ if((edits.size||dirty())&&!window.confirm(t('replaceConfirm')))return;
+ ++readGeneration;edits.clear();resetEditor();readIssue=null;downloaded=false;put('downloadStatus','');isDemo=true;
+ const sample='; Tectra demo only - do not install\n[railtoolbar]\ntunnel = T\nbridge = B\nremove = R\n[roadtoolbar]\ntunnel = T\nbridge = B\n[global]\ncenter = C\n';
+ doc=HotkeyCore.parseBytes(new TextEncoder().encode(sample),SCHEMA);fileName='demo-hotkeys.cfg';$('search').value='';$('filter').value='all';renderGroups();$('group').value='all';renderAll();setFileStatus();
+});
+$('pasteText').addEventListener('input',()=>{$('pasteImport').disabled=$('pasteText').value.length===0});
+$('pasteImport').addEventListener('click',()=>{
+ if((edits.size||dirty())&&!window.confirm(t('replaceConfirm')))return;
+ ++readGeneration;doc=null;edits.clear();resetEditor();readIssue=null;fileName='';downloaded=false;isDemo=false;put('downloadStatus','');
+ try{
+  const pasted=$('pasteText').value;
+  if(pasted.length>HotkeyCore.LIMIT)throw {code:'file-size'};
+  doc=HotkeyCore.parseBytes(new TextEncoder().encode(pasted),SCHEMA);fileName='pasted-hotkeys.cfg';
+  $('pasteText').value='';$('pasteImport').disabled=true;$('pasteDetails').open=false;
+ }catch(e){readIssue=e.code?e:{code:'badFile'};doc=null}
+ $('search').value='';$('filter').value='all';renderGroups();$('group').value='all';renderAll();setFileStatus();
+});
+for(const id of ['search','group','filter'])$(id).addEventListener(id==='search'?'input':'change',renderRows);
+$('binding').addEventListener('input',()=>{updateEditor();updateReview()});
+$('apply').addEventListener('click',()=>applyValue($('binding').value));
+$('binding').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('apply').disabled){e.preventDefault();applyValue($('binding').value)}});
+$('unbind').addEventListener('click',()=>applyValue(''));
+$('revert').addEventListener('click',()=>{let row=rowById(selected);if(!row)return;edits.delete(row.id);initialDraft=row.parsed.ok?row.parsed.canonical:row.value;$('binding').value=initialDraft;downloaded=false;put('downloadStatus','');renderAll()});
+$('discard').addEventListener('click',()=>{edits.clear();resetEditor();downloaded=false;put('downloadStatus','');renderAll()});
+$('download').addEventListener('click',()=>{
+ if(!doc||dirty())return;
+ try{
+  const result=HotkeyCore.exportConfig(doc,payload());if(!result.diff.length)return;
+  const url=URL.createObjectURL(new Blob([result.bytes],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=isDemo?'hotkeys-sample-edited.cfg':'hotkeys-edited.cfg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  downloaded=true;put('downloadStatus',t(isDemo?'demoDownloaded':'downloaded'));
+ }catch(e){downloaded=false;put('downloadStatus',t('error',{reason:reason(e)}))}
+});
+updateLabels();
+</script></body></html>
