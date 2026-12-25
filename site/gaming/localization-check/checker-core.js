@@ -26,9 +26,29 @@
   const found=text.replace(/%%/g,'').match(regexTokens.printf)||[];
   return found.every(token=>/^%\d+\$/.test(token))?found.sort():found;
  }
+ // Opt-in deliberately limited to simple PAPI identifiers, basic printf and %%.
+ function scanSimplePercent(text){
+  const papi=[],printf=[];let escaped=0,unsupported=false;
+  const named=/%[A-Za-z][A-Za-z0-9_]{1,126}%/y;
+  const basic=/%(?:[1-9][0-9]{0,5}\$)?[sdif](?![A-Za-z0-9_$])/y;
+  let at=0;
+  while((at=text.indexOf('%',at))!==-1){
+   if(text[at+1]==='%'){escaped++;at+=2;continue;}
+   named.lastIndex=at;const m=named.exec(text);
+   if(m&&/^[^_]+_.+%$/.test(m[0])){papi.push(m[0]);at=named.lastIndex;continue;}
+   basic.lastIndex=at;const f=basic.exec(text);
+   if(f){printf.push(f[0]);at=basic.lastIndex;continue;}
+   unsupported=true;at++;
+  }
+  const pos=printf.filter(t=>/^%\d+\$/.test(t)).length;
+  if(pos&&pos!==printf.length)unsupported=true;
+  if(pos===printf.length)printf.sort();
+  return {papi:papi.sort(),printf,escaped,unsupported};
+ }
  function same(a,b){return a.length===b.length&&a.every((v,i)=>v===b[i]);}
  function format(list){return list.length?list.join(', '):'нет';}
- function compare(sourceText,translationText){
+ function compare(sourceText,translationText,options={}){
+  const simplePapi=options.papi===true;
   const source=readJSON(sourceText,'Оригинал'),translation=readJSON(translationText,'Перевод');const issues=[];
   let comparedStrings=0, sourceStrings=0;
   for(const [path,value]of source){
@@ -39,20 +59,28 @@
    comparedStrings++;
    if(/\{\s*[\w]+\s*,\s*(?:plural|select|selectordinal)\s*,/.test(value+translated))issues.push({path,type:'unsupported-icu',severity:'warning',message:'Обнаружена ICU-конструкция. Для неё нужен отдельный разбор; эта проверка не подтверждает её корректность.'});
    if(value.trim()&&!translated.trim())issues.push({path,type:'empty',severity:'error',message:'Непустая строка стала пустой.'});
-   for(const kind of ['brace','printf','tag']){
+   for(const kind of (simplePapi?['brace','tag']:['brace','printf','tag'])){
     const before=tokens(value,kind),after=tokens(translated,kind);
     if(!same(before,after))issues.push({path,type:kind,severity:'error',message:(kind==='tag'?'Теги отличаются':'Подстановки отличаются')+': '+format(before)+' → '+format(after)});
+   }
+   if(simplePapi){
+    const a=scanSimplePercent(value),b=scanSimplePercent(translated);
+    if(a.unsupported||b.unsupported)issues.push({path,type:'unsupported-percent',severity:'warning',message:'Неподдерживаемый синтаксис процента: нужна ручная проверка всей строки; процентные подстановки не сравнивались.'});
+    else{
+     for(const kind of ['papi','printf'])if(!same(a[kind],b[kind]))issues.push({path,type:kind,severity:'error',message:'Подстановки отличаются: '+format(a[kind])+' → '+format(b[kind])});
+     if(a.escaped!==b.escaped)issues.push({path,type:'escaped-percent',severity:'error',message:'Количество литералов %% отличается.'});
+    }
    }
    if(value.trim()===translated.trim()&&/\p{L}/u.test(value))issues.push({path,type:'unchanged',severity:'warning',message:'Строка совпадает с оригиналом. Проверьте, требуется ли перевод.'});
   }
   for(const [path,value]of translation)if(typeof value==='string'&&!source.has(path))issues.push({path,type:'extra-key',severity:'warning',message:'Ключ отсутствует в оригинале. Проверьте, нужен ли он.'});
   const errors=issues.filter(i=>i.severity==='error').length;
-  return {version:'1.1',mode:'translation',sourceStrings,comparedStrings,errors,warnings:issues.length-errors,issues};
+  return {version:'1.2',mode:'translation',placeholderMode:simplePapi?'papi-simple':'generic',sourceStrings,comparedStrings,errors,warnings:issues.length-errors,issues};
  }
- function compareUpdate(previousText,sourceText,translationText){
+ function compareUpdate(previousText,sourceText,translationText,options={}){
   const previous=readJSON(previousText,'Предыдущий оригинал');
   const source=readJSON(sourceText,'Текущий оригинал'),translation=readJSON(translationText,'Перевод');
-  const result=compare(sourceText,translationText),added=[],changed=[],removed=[];
+  const result=compare(sourceText,translationText,options),added=[],changed=[],removed=[];
   let previousStrings=0,unchangedStrings=0;
   // Compare exact text at an exact JSON Pointer. Array moves and renames are not inferred.
   for(const [path,value]of previous)if(typeof value==='string'){

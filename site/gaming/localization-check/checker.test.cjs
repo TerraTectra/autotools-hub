@@ -55,4 +55,51 @@ check('previous source is validated and bounded like other documents',()=>{
  assert.throws(()=>compareUpdate(doc({a:'я'.repeat(524288)}),'{}','{}'),/больше 1 МБ/);
  let x='v';for(let i=0;i<43;i++)x={x};assert.throws(()=>compareUpdate(doc(x),'{}','{}'),/вложенность/);
 });
+
+const papi={papi:true};
+check('simple PAPI is opt-in and prevents partial printf matches',()=>{
+ const a=doc({a:'%player_name% joined the village.',b:'Balance: %vault_eco_balance% coins',c:'%player_name% left the village.'});
+ const b=doc({a:'%player_name% присоединяется к деревне.',b:'Баланс: %vault_eco_balance% монет',c:'%player_name% покидает деревню.'});
+ assert.equal(compare(a,b).errors,3);assert.equal(compare(a,b).placeholderMode,'generic');
+ const r=compare(a,b,papi);assert.equal(r.errors,0);assert.equal(r.warnings,0);assert.equal(r.placeholderMode,'papi-simple');
+});
+check('PAPI missing, changed, duplicated, reordered, case-sensitive',()=>{
+ const a=doc({a:'%player_name% %vault_rank%',b:'%player_name% %player_name%',c:'%Player_name%'});
+ const b=doc({a:'%vault_rank% %player_name%',b:'%player_name%',c:'%player_name%'});
+ assert.deepEqual(compare(a,b,papi).issues.map(i=>[i.path,i.type]),[['/b','papi'],['/c','papi']]);
+ assert.equal(compare(doc({a:'Hi %player_name%'}),doc({a:'Привет'}),papi).issues[0].type,'papi');
+});
+check('PAPI adjacent tokens and escaped syntax',()=>{
+ assert.equal(compare(doc({a:'%a_b%%c_d% %%player_name%%'}),doc({a:'%c_d%%a_b% %%other_name%%'}),papi).errors,0);
+ assert.equal(compare(doc({a:'%a_b%%c_d%'}),doc({a:'%a_b%'}),papi).errors,1);
+ assert.equal(compare(doc({a:'Progress: %1$s%%'}),doc({a:'Прогресс: %1$s'}),papi).issues[0].type,'escaped-percent');
+});
+check('PAPI basic printf and brace/tag checks retained',()=>{
+ assert.equal(compare(doc({a:'%1$s %2$d %player_name%'}),doc({a:'%2$d %1$s %player_name%'}),papi).errors,0);
+ assert.equal(compare(doc({a:'%s %d %player_name%'}),doc({a:'%d %s %player_name%'}),papi).issues[0].type,'printf');
+ const r=compare(doc({a:'Hi {player} <b>%player_name%</b>'}),doc({a:'Привет <i>%player_name%</i>'}),papi);
+ assert.deepEqual(r.issues.map(i=>i.type),['brace','tag']);
+});
+check('unsupported percent syntax requires review, no hard percent prediction',()=>{
+ for(const a of ['50%','%player_name:abc%','%a_%','%sfoo','%05d','%1$s %d','%'+ 'x'.repeat(500)+'_p%']){
+  const r=compare(doc({a}),doc({a:'Привет'}),papi);
+  assert.equal(r.errors,0,a);assert.equal(r.issues[0].type,'unsupported-percent',a);
+ }
+});
+check('both source and target unknown percent are flagged',()=>{
+ const r=compare(doc({a:'%player_name%'}),doc({a:'%unknown:<x>%'}),papi);
+ assert(r.issues.some(x=>x.type==='unsupported-percent'));
+ assert(!r.issues.some(x=>x.type==='papi'||x.type==='printf'));
+});
+check('release update passes PAPI mode and preserves changed-source review',()=>{
+ const r=compareUpdate(doc({a:'Hello %player_name%'}),doc({a:'Welcome %player_name%'}),doc({a:'Привет %player_name%'}),papi);
+ assert.equal(r.errors,0);assert.equal(r.placeholderMode,'papi-simple');assert.equal(r.changed.length,1);
+});
+check('bounded long unknown identifier and percent sequence',()=>{
+ const long=doc({a:'%'+'a_'.repeat(30000)+'%'});
+ const r=compare(long,doc({a:'Привет'}),papi);assert(r.issues.some(x=>x.type==='unsupported-percent'));
+ assert.equal(compare(doc({a:'%%'.repeat(20000)}),doc({a:'%%'.repeat(20000)}),papi).errors,0);
+});
 console.log('Passed '+passed+' scenarios');
+
+require('./ui-regression.cjs');
