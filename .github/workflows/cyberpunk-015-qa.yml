@@ -1,0 +1,36 @@
+name: Cyberpunk ZIP Target Check exact RC QA
+on:
+  push:
+    branches: [qa/cyberpunk-015]
+    paths: ['qa/cyberpunk-015/**', '.github/workflows/cyberpunk-015-qa.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ['3.11', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verify and extract exact release candidate
+        shell: python
+        run: |
+          import hashlib, zipfile, pathlib
+          p = pathlib.Path('qa/cyberpunk-015/Cyberpunk-ZIP-Target-Check-0.1.5-RC1.zip')
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == '52fa4cf014099d03d58e42a61a4972e4e95a07c248f5638f21fa12a08be33121'
+          with zipfile.ZipFile(p) as z:
+              assert len(z.namelist()) == 12 and z.testzip() is None
+              z.extractall('qa-extracted')
+          print('RC_ARCHIVE_EXACT')
+      - name: Test extracted RC
+        working-directory: qa-extracted
+        run: python -m unittest -v
