@@ -25,8 +25,8 @@ jobs:
         shell: python
         run: |
           import hashlib, zipfile, pathlib
-          p = pathlib.Path('qa/cyberpunk-015/Cyberpunk-ZIP-Target-Check-0.1.5-RC1.zip')
-          assert hashlib.sha256(p.read_bytes()).hexdigest() == '52fa4cf014099d03d58e42a61a4972e4e95a07c248f5638f21fa12a08be33121'
+          p = pathlib.Path('qa/cyberpunk-015/Cyberpunk-ZIP-Target-Check-0.1.5.zip')
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == 'f4073de3209035dca2a58e725936965cf34c261d257024f0f4d7222ceb9ea396'
           with zipfile.ZipFile(p) as z:
               assert len(z.namelist()) == 12 and z.testzip() is None
               z.extractall('qa-extracted')
