@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>MO2 Instance Isolation Audit</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#17242d;--line:#314653;--text:#eaf3f7;--muted:#a9beca;--accent:#8be3cf;--warn:#ffd18b;--info:#99c9ff;--unknown:#b8c5cb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 2% 0%,#233a42 0%,var(--bg) 46%);color:var(--text);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(980px,calc(100% - 32px));margin:0 auto;padding:36px 0 56px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.08;letter-spacing:-.03em;margin:8px 0 14px}h2{font-size:20px;margin:0 0 12px}p{margin:0 0 12px}label{display:block;color:var(--muted);font-size:14px;font-weight:650;margin-bottom:7px}.tag{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.sub{color:var(--muted);max-width:680px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{padding:21px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.field{margin:15px 0}.field:last-child{margin-bottom:0}input,select,button{font:inherit}input[type=file],input[type=text],select{width:100%;border:1px solid var(--line);border-radius:8px;background:#101b22;color:var(--text);padding:11px;min-width:0}input[type=file]{font-size:13px}input[type=file]::file-selector-button{background:#2c414b;color:var(--text);border:0;border-radius:5px;padding:7px 10px;margin-right:8px}input:focus,button:focus,select:focus{outline:2px solid var(--accent);outline-offset:2px}select{width:auto}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}button{border:1px solid var(--line);background:#253a44;color:var(--text);padding:12px 18px;font-weight:700;border-radius:9px;cursor:pointer}.primary{background:var(--accent);color:#152722;border:0}.check{margin:0;display:flex;align-items:center;gap:8px;cursor:pointer}input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}button:disabled{opacity:.55;cursor:progress}.results h2{margin-bottom:6px}.status{border-left:4px solid var(--accent);padding:10px 12px;background:#12292a;border-radius:4px;color:var(--accent);font-weight:700;margin:14px 0}.status.review{border-color:var(--warn);color:var(--warn);background:#392e20}.status.incomplete{border-color:var(--unknown);color:var(--unknown);background:#263441}.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.count{min-width:0;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:11px}.count b{display:block;font-size:23px;margin-top:3px}.finding{display:grid;grid-template-columns:90px 1fr;gap:12px;border-top:1px solid var(--line);padding:13px 0}.finding small{color:var(--muted)}.chip{min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:750;border-radius:6px;padding:5px 8px;align-self:start;text-align:center}.chip.review{color:var(--warn);background:#3a3124}.chip.unknown{color:var(--unknown);background:#303e46}.chip.info{color:var(--info);background:#233b50}.tiny{color:var(--muted);font-size:13px}.safe{color:var(--accent);font-size:13px}.paths{overflow-wrap:anywhere;white-space:pre-wrap;background:#101b22;padding:12px;border-radius:8px;font-size:12px}.hidden{display:none!important}.sample{font-size:13px;color:var(--accent)}footer{margin-top:22px;color:var(--muted);font-size:13px}@media(max-width:650px){main{padding-top:18px}.grid{grid-template-columns:1fr}header{flex-direction:column;gap:6px}.card{padding:16px}.controls{align-items:flex-start}.counts{gap:6px}.count{font-size:13px;padding:8px}.finding{grid-template-columns:90px minmax(0,1fr);gap:10px}.chip{padding:5px 4px}}
+</style></head>
+<body><main><header><div><div class="tag">TERRA TECTRA · 0.1.0 BETA</div><h1 data-i="title">MO2 Instance Isolation Audit</h1><p class="sub" data-i="subtitle">Keep two modded game setups separate. Check declared paths and profile options before you move or duplicate an instance.</p><span class="safe" data-i="privacy">Runs locally. No upload, no changes to input files.</span></div><div><label for="lang" data-i="language">Language</label><select id="lang"><option value="en">English</option><option value="ru">Русский</option><option value="de">Deutsch</option><option value="es">Español</option><option value="pt">Português (BR)</option></select></div></header>
+<div class="grid"><section class="card"><h2 data-i="left">A · First instance</h2><div class="field"><label for="leftFile">ModOrganizer.ini</label><input id="leftFile" type="file" accept=".ini,.txt"></div><div class="field"><label for="leftOrigin" data-i="origin">Original INI directory (if base_directory is absent)</label><input id="leftOrigin" type="text" placeholder="D:/MO2/Steam"></div><div class="field"><label for="leftProfile" data-i="profile">Selected profile settings.ini (optional)</label><input id="leftProfile" type="file" accept=".ini,.txt"></div></section>
+<section class="card"><h2 data-i="right">B · Second instance</h2><div class="field"><label for="rightFile">ModOrganizer.ini</label><input id="rightFile" type="file" accept=".ini,.txt"></div><div class="field"><label for="rightOrigin" data-i="origin">Original INI directory (if base_directory is absent)</label><input id="rightOrigin" type="text" placeholder="D:/MO2/London"></div><div class="field"><label for="rightProfile" data-i="profile">Selected profile settings.ini (optional)</label><input id="rightProfile" type="file" accept=".ini,.txt"></div></section></div>
+<div class="controls"><button id="analyze" class="primary" data-i="analyze">Compare instances</button><button id="sample" data-i="sample">Try example</button><label class="check" for="paths"><input id="paths" type="checkbox"><span data-i="show">Show configured paths</span></label></div><p id="sampleNote" class="sample hidden" data-i="sampleNote">Example loaded: synthetic Steam and London profiles. Choose your own files to replace it.</p>
+<section class="card results" aria-live="polite"><h2 data-i="report">Review findings</h2><p class="tiny" data-i="limit">Lexical declarations only. No filesystem, junction, VFS, game version or actual save isolation guarantee.</p><div id="status" class="status" data-i="waiting">Choose the two INI files or try the example.</div><div id="result" class="hidden"><div class="counts" id="counts"></div><div id="findings"></div><pre id="pathList" class="paths hidden"></pre></div></section>
+<footer data-i="footer">Free beta · AI-assisted original work · Compatible with supported QSettings UTF-8 syntax; unknown fields fail closed.</footer></main>
+<script>(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.MO2Audit=api;})(typeof globalThis==="object"?globalThis:this,function(){
+"use strict";
+const ROLE={game:["general","gamepath"],downloads:["settings","download_directory"],cache:["settings","cache_directory"],mods:["settings","mod_directory"],profiles:["settings","profiles_directory"],overwrite:["settings","overwrite_directory"]};
+const FLAGS={saves:[["settings","profile_local_saves"],false,["general","localsaves"]],inis:[["settings","profile_local_inis"],true,["general","localsettings"]]};
+const BASE=["settings","base_directory"],GAME=["general","gamename"],PROFILE=["general","selected_profile"];
+const key=(x)=>x.join("/");
+const KEYS=new Set([...Object.values(ROLE),BASE,GAME,PROFILE,...Object.values(FLAGS).flatMap(x=>[x[0],x[2]])].map(key));
+const bad=(msg)=>{throw new Error(msg)};
+function parse(text,keys=KEYS){
+ let sec="general",result=new Map();
+ for(let line of text.split(/\r\n|\n|\r/)){
+  let s=line.trim();if(!s||s.startsWith("#")||s.startsWith(";"))continue;
+  if(s.startsWith("[")){if(!s.endsWith("]"))bad("Malformed INI section");sec=s.slice(1,-1).toLowerCase();continue;}
+  let i=line.indexOf("=");if(i<0)continue;
+  let k=sec+"/"+line.slice(0,i).trim().toLowerCase();if(!keys.has(k))continue;
+  if(result.has(k))bad("Duplicate relevant INI field: "+k.split("/")[1]);
+  result.set(k,line.slice(i+1).trim());
+ }
+ return result;
+}
+function decodeQt(raw){
+ let quoted=raw.startsWith('"')&&raw.endsWith('"');
+ if(quoted)raw=raw.slice(1,-1);
+ let binary=raw.startsWith("@ByteArray(")&&raw.endsWith(")");
+ if(binary)raw=raw.slice(11,-1);else if(raw.startsWith("@"))bad("Unsupported QSettings value type");
+ if(!quoted&&/[,;]/.test(raw))bad("Ambiguous unquoted list/comment syntax");
+ let bytes=[],enc=new TextEncoder();
+ for(let i=0;i<raw.length;){
+  let c=String.fromCodePoint(raw.codePointAt(i));i+=c.length;
+  if(c!=="\\"){
+   if(c==='"'||c.codePointAt(0)<32)bad("Unsupported quote or control");
+   bytes.push(...enc.encode(c));continue;
+  }
+  if(i>=raw.length)bad("Trailing escape");
+  c=raw[i++];
+  if(c==="\\"||c==='"')bytes.push(...enc.encode(c));
+  else if(c==="x"&&binary){
+   let digits=raw.slice(i,i+2);
+   if(!/^[0-9a-fA-F]{2}$/.test(digits)||/[0-9a-fA-F]/.test(raw[i+2]||""))bad("Ambiguous hexadecimal escape");
+   bytes.push(parseInt(digits,16));i+=2;
+  }else bad("Unsupported escape (use actual QSettings spelling)");
+ }
+ let value;try{value=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(new Uint8Array(bytes))}catch{bad("Non-UTF8 byte array")}
+ if(!value||/[\x00-\x1f]/.test(value))bad("Empty or control-containing value");
+ return value;
+}
+function normWin(input){
+ let s=input.replaceAll("/","\\");
+ if(/[%"*?<>|\x00-\x1f]/.test(s))bad("Unresolved variable or unsupported path character");
+ if(s.startsWith("\\\\?\\")||s.startsWith("\\\\.\\"))bad("Extended/device path not supported");
+ let drive,tail,prefix=[];
+ if(s.startsWith("\\\\")){
+   let parts=s.slice(2).split("\\");if(parts.length<2||!parts[0]||!parts[1]||[".",".."].includes(parts[0])||[".",".."].includes(parts[1]))bad("Incomplete UNC share");
+   prefix=parts.slice(0,2);drive="\\\\"+prefix.join("\\");tail=parts.slice(2).join("\\");
+ }else{
+   if(!/^[A-Za-z]:\\/.test(s))bad(/^[A-Za-z]:/.test(s)?"Not absolute Windows path":"Not absolute Windows path");
+   drive=s.slice(0,2);tail=s.slice(3);
+ }
+ let parts=tail.split("\\");for(let part of [...prefix,...parts]){
+   if(!part||part==="."||part==="..")continue;
+   if(/[. ]$/.test(part)||part.includes(":")||part.includes("~"))bad("Potential Windows alias or invalid path component");
+   if(/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?$/i.test(part))bad("Potential Windows device component");
+ }
+ let stack=[];for(let part of parts){if(!part||part===".")continue;if(part===".."){stack.pop();continue;}stack.push(part);}
+ return (drive+(stack.length?"\\"+stack.join("\\"):drive.startsWith("\\\\")?"":"\\")).toLowerCase();
+}
+function relation(a,b){if(a===b)return "same";if(b.startsWith(a.replace(/\\+$/,"")+"\\"))return "left_contains_right";if(a.startsWith(b.replace(/\\+$/,"")+"\\"))return "right_contains_left";return null;}
+function bool(raw){const v=decodeQt(raw).toLowerCase();if(v==="true"||v==="1")return true;if(v==="false"||v==="0")return false;bad("Unrecognized boolean");}
+function review(text,origin=null,profileText=null){
+ let fields=parse(text),notes=[],paths={},base=null;
+ try{if(fields.has(key(BASE)))base=normWin(decodeQt(fields.get(key(BASE))));else if(origin)base=normWin(origin);else bad("Default base needs original INI directory");}catch(e){notes.push(["base",e.message]);}
+ for(let [role,field] of Object.entries(ROLE)){
+   try{let raw;if(fields.has(key(field)))raw=decodeQt(fields.get(key(field)));else if(role==="game")bad("Managed game path missing");else raw="%BASE_DIR%/"+(role==="cache"?"webcache":role);
+    if(raw.includes("%BASE_DIR%")){if(base===null)bad("Base directory unresolved");raw=raw.replaceAll("%BASE_DIR%",base);}
+    paths[role]=normWin(raw);
+   }catch(e){paths[role]=null;notes.push([role,e.message]);}
+ }
+ let gameName=null;try{gameName=fields.has(key(GAME))?decodeQt(fields.get(key(GAME))).toLowerCase():null;}catch{}
+ if(gameName===null)notes.push(["game_name","Managed game name missing or unsupported"]);
+ try{
+   let profile=fields.has(key(PROFILE))?decodeQt(fields.get(key(PROFILE))):"Default";
+   if(!profile||profile==="."||profile===".."||/[\\/:*?<>|"]/.test(profile)||/[ .]$/.test(profile))bad("Selected profile missing or unsupported");
+   paths.selected_profile=paths.profiles?normWin(paths.profiles+"\\"+profile):null;
+ }catch(e){paths.selected_profile=null;notes.push(["selected_profile",e.message]);}
+ let pf=profileText===null?null:parse(profileText,new Set(Object.values(FLAGS).map(v=>key(v[2])))),flags={};
+ for(let [flag,[ik,def,pk]] of Object.entries(FLAGS)){
+   if(pf===null){flags[flag]=null;notes.push([flag,"Selected profile settings not supplied; instance defaults are not proof"]);continue;}
+   try{flags[flag]=pf.has(key(pk))?bool(pf.get(key(pk))):fields.has(key(ik))?bool(fields.get(key(ik))):def;}catch(e){flags[flag]=null;notes.push([flag,e.message]);}
+ }
+ return {paths,profile_flags:flags,game_name:gameName,notes};
+}
+function compare(left,right,show=false){
+ let findings=[];const add=(level,code,l,r,detail)=>findings.push({level,code,left:l,right:r,detail});
+ for(let [lk,lv] of Object.entries(left.paths))for(let [rk,rv] of Object.entries(right.paths)){
+   if(!lv||!rv)continue;let ov=relation(lv,rv);if(!ov)continue;
+   let info=lk==="downloads"&&rk==="downloads"&&ov==="same";
+   add(info?"info":"review","path_overlap",lk,rk,(info?"Shared download storage can be intentional.":"Cross-instance configured roots overlap; confirm this sharing is intended.")+" "+ov);
+ }
+ for(let [side,inst] of [["left",left],["right",right]]){
+   for(let [role,msg] of inst.notes)add("unknown","unresolved",side==="left"?role:null,side==="right"?role:null,msg);
+   for(let [flag,value] of Object.entries(inst.profile_flags))if(value===false)add("review","global_profile_data",side==="left"?flag:null,side==="right"?flag:null,"Profile-local option is off; game-global data may be shared.");
+ }
+ if(left.game_name&&left.game_name===right.game_name)for(let flag of Object.keys(FLAGS))if(left.profile_flags[flag]===false&&right.profile_flags[flag]===false)add("review","same_game_global_data",flag,flag,"Both instances opt out of profile-local data for the same game plugin name. Check Documents mapping.");
+ let report={scope:"declared paths only; no physical path, VFS, executable or save isolation guarantee",findings,result:findings.some(x=>x.level==="review")?"review":findings.some(x=>x.level==="unknown")?"incomplete":"no_reviewable_declared_overlap",left_profile_flags:left.profile_flags,right_profile_flags:right.profile_flags};
+ if(show)report.paths={left:left.paths,right:right.paths};
+ return report;
+}
+return {parse,decodeQt,normWin,relation,review,compare};
+});
+</script>
+<script>
+const T={
+en:{title:"MO2 Instance Isolation Audit",subtitle:"Keep two modded game setups separate. Check declared paths and profile options before you move or duplicate an instance.",privacy:"Runs locally. No upload, no changes to input files.",language:"Language",left:"A · First instance",right:"B · Second instance",origin:"Original INI directory (if base_directory is absent)",profile:"Selected profile settings.ini (optional)",analyze:"Compare instances",sample:"Try example",show:"Show configured paths",sampleNote:"Example loaded: synthetic Steam and London profiles. Choose your own files to replace it.",report:"Review findings",limit:"Lexical declarations only. No filesystem, junction, VFS, game version or actual save isolation guarantee.",waiting:"Choose the two INI files or try the example.",footer:"Free beta · AI-assisted original work · Unknown fields fail closed.",review:"Review",unknown:"Unknown",info:"Info",ok:"No reviewable overlap found in supported declarations",incomplete:"Incomplete: some declarations could not be verified",warning:"Review required: declared overlap or profile option",error:"Cannot read the selected configuration. Check UTF-8, consistent syntax and 2 MiB limit.",missing:"Select both ModOrganizer.ini files.",empty:"No flagged findings in the supported declarations.",same:"Same directory",left_contains_right:"A contains B",right_contains_left:"B contains A",overlap:"Configured directories overlap. Confirm sharing is intended.",shared:"Identical shared download storage can be intentional.",global:"Profile-local option is off; game-global data may be shared.",both:"Both profiles use game-global data for the same game plugin. Check Documents mapping.",unresolved:"Could not resolve this declaration."},
+ru:{title:"Аудит изоляции установок MO2",subtitle:"Проверьте пути и настройки профилей двух игровых установок перед переносом или копированием.",privacy:"Работает локально. Без отправки данных и изменения файлов.",language:"Язык",left:"A · Первая установка",right:"B · Вторая установка",origin:"Исходная папка INI (если нет base_directory)",profile:"settings.ini выбранного профиля (необязательно)",analyze:"Сравнить установки",sample:"Пример",show:"Показать указанные пути",sampleNote:"Загружен синтетический пример Steam и London. Выберите свои файлы для замены.",report:"Результаты проверки",limit:"Только объявленные пути. Не проверяет файловую систему, ссылки, VFS, версию игры или реальные сохранения.",waiting:"Выберите два INI-файла или запустите пример.",footer:"Бесплатная бета · Оригинальная работа с помощью ИИ · Неизвестные данные не считаются проверенными.",review:"Проверить",unknown:"Неизвестно",info:"Инфо",ok:"В поддерживаемых объявлениях нет пересечений, требующих проверки",incomplete:"Неполная проверка: часть объявлений не распознана",warning:"Требуется проверка путей или настроек профиля",error:"Не удалось прочитать конфигурацию. Проверьте UTF-8, формат и лимит 2 МиБ.",missing:"Выберите оба файла ModOrganizer.ini.",empty:"В поддерживаемых объявлениях нет замечаний.",same:"Одна папка",left_contains_right:"A содержит B",right_contains_left:"B содержит A",overlap:"Пути пересекаются. Убедитесь, что это намеренно.",shared:"Общая папка скачиваний может быть намеренной.",global:"Локальный режим профиля выключен; общие данные игры могут пересекаться.",both:"Оба профиля используют общие данные одного игрового плагина. Проверьте папку Documents.",unresolved:"Не удалось определить объявленный параметр."},
+de:{title:"MO2-Instanz-Isolationsprüfung",subtitle:"Prüfe deklarierte Pfade und Profiloptionen vor dem Kopieren zweier Spielinstallationen.",privacy:"Lokal. Keine Uploads oder Änderungen an Eingabedateien.",language:"Sprache",left:"A · Erste Instanz",right:"B · Zweite Instanz",origin:"Ursprünglicher INI-Ordner (wenn base_directory fehlt)",profile:"settings.ini des gewählten Profils (optional)",analyze:"Instanzen vergleichen",sample:"Beispiel",show:"Deklarierte Pfade anzeigen",sampleNote:"Synthetisches Steam/London-Beispiel geladen. Eigene Dateien ersetzen es.",report:"Prüfergebnisse",limit:"Nur deklarierte Pfade. Keine Prüfung des Dateisystems, von Links, VFS, Spielversion oder Spielständen.",waiting:"Wähle zwei INI-Dateien oder das Beispiel.",footer:"Kostenlose Beta · KI-unterstützte Originalarbeit · Unbekanntes bleibt offen.",review:"Prüfen",unknown:"Unbekannt",info:"Info",ok:"Keine prüfpflichtige Überschneidung in unterstützten Angaben",incomplete:"Unvollständig: Angaben konnten nicht geprüft werden",warning:"Prüfung der Pfade oder Profile nötig",error:"Konfiguration nicht lesbar. UTF-8, Syntax und 2-MiB-Limit prüfen.",missing:"Beide ModOrganizer.ini-Dateien auswählen.",empty:"Keine markierten Befunde.",same:"Gleicher Ordner",left_contains_right:"A enthält B",right_contains_left:"B enthält A",overlap:"Deklarierte Pfade überschneiden sich. Absicht bestätigen.",shared:"Ein gemeinsamer Download-Ordner kann beabsichtigt sein.",global:"Profil-lokale Option ist aus; globale Spieldaten können gemeinsam sein.",both:"Beide Profile verwenden globale Daten desselben Spielplugins. Dokumentordner prüfen.",unresolved:"Angabe konnte nicht aufgelöst werden."},
+es:{title:"Auditoría de aislamiento de instancias MO2",subtitle:"Revisa rutas declaradas y opciones de perfil antes de duplicar dos instalaciones.",privacy:"Local. Sin subir datos ni modificar archivos de entrada.",language:"Idioma",left:"A · Primera instancia",right:"B · Segunda instancia",origin:"Carpeta original del INI (si falta base_directory)",profile:"settings.ini del perfil seleccionado (opcional)",analyze:"Comparar instancias",sample:"Ejemplo",show:"Mostrar rutas declaradas",sampleNote:"Ejemplo sintético Steam/London cargado. Selecciona tus archivos para reemplazarlo.",report:"Resultados",limit:"Solo declaraciones. No verifica sistema de archivos, enlaces, VFS, versión ni partidas reales.",waiting:"Selecciona dos INI o prueba el ejemplo.",footer:"Beta gratuita · Trabajo original asistido por IA · Los datos desconocidos no pasan.",review:"Revisar",unknown:"Desconocido",info:"Info",ok:"Sin coincidencias que requieran revisión en las declaraciones admitidas",incomplete:"Incompleto: hay declaraciones sin verificar",warning:"Es necesario revisar rutas u opciones",error:"No se puede leer. Verifica UTF-8, sintaxis y límite de 2 MiB.",missing:"Selecciona ambos ModOrganizer.ini.",empty:"Sin hallazgos marcados.",same:"Misma carpeta",left_contains_right:"A contiene B",right_contains_left:"B contiene A",overlap:"Las rutas coinciden. Confirma que sea intencional.",shared:"Compartir una carpeta de descargas puede ser intencional.",global:"Opción local desactivada; los datos globales pueden compartirse.",both:"Ambos perfiles usan datos globales del mismo complemento de juego. Revisa Documents.",unresolved:"No se pudo resolver esta declaración."},
+pt:{title:"Auditoria de isolamento de instâncias MO2",subtitle:"Verifique caminhos declarados e opções dos perfis antes de duplicar duas instalações.",privacy:"Local. Sem enviar dados nem alterar arquivos de entrada.",language:"Idioma",left:"A · Primeira instância",right:"B · Segunda instância",origin:"Pasta original do INI (se faltar base_directory)",profile:"settings.ini do perfil selecionado (opcional)",analyze:"Comparar instâncias",sample:"Exemplo",show:"Mostrar caminhos declarados",sampleNote:"Exemplo sintético Steam/London carregado. Selecione seus arquivos para substituí-lo.",report:"Resultados",limit:"Somente declarações. Não verifica sistema de arquivos, links, VFS, versão nem jogos salvos reais.",waiting:"Selecione dois INI ou teste o exemplo.",footer:"Beta gratuita · Trabalho original assistido por IA · Dados desconhecidos não passam.",review:"Revisar",unknown:"Desconhecido",info:"Info",ok:"Nenhuma sobreposição que exija revisão nas declarações aceitas",incomplete:"Incompleto: há declarações não verificadas",warning:"Revise caminhos ou opções de perfil",error:"Não foi possível ler. Verifique UTF-8, sintaxe e limite de 2 MiB.",missing:"Selecione ambos ModOrganizer.ini.",empty:"Nenhum problema marcado.",same:"Mesma pasta",left_contains_right:"A contém B",right_contains_left:"B contém A",overlap:"Caminhos sobrepostos. Confirme se é intencional.",shared:"Uma pasta de downloads compartilhada pode ser intencional.",global:"Opção local desativada; dados globais podem ser compartilhados.",both:"Ambos os perfis usam dados globais do mesmo plug-in do jogo. Confira Documents.",unresolved:"Não foi possível resolver esta declaração."}
+};
+let lang="en",last=null,sample=false,statusKey="waiting",busy=false,revision=0;
+const $=id=>document.getElementById(id), txt=k=>T[lang][k]??T.en[k]??k;
+const samples=["[General]\ngameName=Fallout 4\ngamePath=@ByteArray(C:\\\\Games\\\\Fallout4Steam)\nselected_profile=@ByteArray(Vanilla)\n[Settings]\nbase_directory=D:/MO2/Steam\ndownload_directory=D:/MO2/SharedDownloads\n", "[General]\ngameName=Fallout 4\ngamePath=@ByteArray(C:\\\\Games\\\\FalloutLondon)\nselected_profile=@ByteArray(London)\n[Settings]\nbase_directory=D:/MO2/London\ndownload_directory=D:/MO2/SharedDownloads\noverwrite_directory=D:/MO2/Steam/mods\n", "[General]\nLocalSaves=true\nLocalSettings=true\n", "[General]\nLocalSaves=false\nLocalSettings=true\n"];
+const el=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
+function setStatus(k,cls=""){statusKey=k;$("status").textContent=txt(k);$("status").className="status "+cls;}
+function invalidate(){revision++;last=null;setStatus("waiting");$("result").classList.add("hidden");$("pathList").textContent="";}
+function detail(f){
+ if(f.code==="path_overlap"){let k=f.level==="info"?"shared":"overlap",relation=f.detail.split(" ").at(-1);return txt(k)+" "+txt(relation);}
+ if(f.code==="global_profile_data")return txt("global");if(f.code==="same_game_global_data")return txt("both");return txt("unresolved")+" "+f.detail;
+}
+function render(){
+ if(!last)return;let r=last;setStatus(r.result==="review"?"warning":r.result==="incomplete"?"incomplete":"ok",r.result);
+ $("result").classList.remove("hidden");$("counts").replaceChildren(...["review","unknown","info"].map(k=>{let e=el("div","count",txt(k));e.append(el("b","",String(r.findings.filter(f=>f.level===k).length)));return e}));
+ $("findings").replaceChildren(...(r.findings.length?r.findings.map(f=>{let row=el("div","finding"),box=el("div");row.append(el("span","chip "+f.level,txt(f.level)),box);box.append(el("strong","",[(f.left?"A · "+f.left:""),(f.right?"B · "+f.right:"")].filter(Boolean).join("   ↔   ")),el("div","tiny",detail(f)));return row}):[el("p","tiny",txt("empty"))]));
+ $("pathList").classList.toggle("hidden",!$("paths").checked);
+ $("pathList").textContent=$("paths").checked?JSON.stringify(r.paths,null,2):"";
+}
+function changeLanguage(){lang=$("lang").value;document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>{if(e.id!=="status")e.textContent=txt(e.dataset.i)});if(last)render();else $("status").textContent=txt(statusKey)}
+async function readFile(file){if(!file)return null;if(file.size>2*1024*1024)throw Error("size");return new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());}
+async function analyze(){
+ if(busy)return;busy=true;const start=revision;$("analyze").disabled=true;$("sample").disabled=true;
+ try{
+  let l,r,lp,rp;
+  if(sample){[l,r,lp,rp]=samples;}
+  else {
+   if(!$("leftFile").files[0]||!$("rightFile").files[0]){invalidate();setStatus("missing","incomplete");return;}
+   [l,r,lp,rp]=await Promise.all([readFile($("leftFile").files[0]),readFile($("rightFile").files[0]),readFile($("leftProfile").files[0]),readFile($("rightProfile").files[0])]);
+  }
+  if(start!==revision)return;
+  last=MO2Audit.compare(MO2Audit.review(l,$("leftOrigin").value||null,lp),MO2Audit.review(r,$("rightOrigin").value||null,rp),true);
+  render();
+ }catch{if(start===revision){invalidate();setStatus("error","incomplete");}}finally{busy=false;$("analyze").disabled=false;$("sample").disabled=false;}
+}
+["leftFile","rightFile","leftProfile","rightProfile"].forEach(id=>$(id).addEventListener("change",()=>{sample=false;$("sampleNote").classList.add("hidden");invalidate()}));
+["leftOrigin","rightOrigin"].forEach(id=>$(id).addEventListener("input",invalidate));
+$("paths").addEventListener("change",render);$("lang").addEventListener("change",changeLanguage);$("analyze").addEventListener("click",analyze);
+$("sample").addEventListener("click",()=>{sample=true;["leftFile","rightFile","leftProfile","rightProfile","leftOrigin","rightOrigin"].forEach(id=>$(id).value="");$("sampleNote").classList.remove("hidden");analyze()});
+</script></body></html>
