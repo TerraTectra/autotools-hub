@@ -44,11 +44,14 @@ jobs:
       - name: Install browser QA dependency
         if: matrix.python-version == '3.13'
         working-directory: qa-extracted/Stardew-Retire-Audit
-        run: npm install --no-package-lock --no-audit --no-fund playwright@1.62.1
+        run: |
+          npm init -y
+          npm install --prefix . --save-exact --no-package-lock --no-audit --no-fund playwright@1.62.1
+          node -e "if(require('playwright/package.json').version !== '1.62.1') process.exit(1)"
       - name: Install standard browser for local fixture test
         if: matrix.python-version == '3.13'
         working-directory: qa-extracted/Stardew-Retire-Audit
-        run: npx playwright install chromium
+        run: node node_modules/playwright/cli.js install chromium
       - name: Browser fixture workflow
         if: matrix.python-version == '3.13'
         working-directory: qa-extracted/Stardew-Retire-Audit
