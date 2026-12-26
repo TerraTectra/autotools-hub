@@ -1,0 +1,55 @@
+name: Stardew Retire Audit exact RC QA
+on:
+  push:
+    branches: [qa/stardew-retire-audit-010]
+    paths: ['qa/stardew-retire-audit-010/**', '.github/workflows/stardew-retire-audit-qa.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ['3.10', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and extract exact candidate
+        shell: python
+        run: |
+          import hashlib, zipfile, pathlib
+          p = pathlib.Path('qa/stardew-retire-audit-010/Stardew-Retire-Audit-0.1.0.zip')
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == '53f670af34892715ce3327984b4ec6bd9124fc9fe689587f50003a553c7a1d22'
+          with zipfile.ZipFile(p) as z:
+              assert len(z.namelist()) == 11 and z.testzip() is None
+              assert not any('private-data' in n for n in z.namelist())
+              z.extractall('qa-extracted')
+          print('RC_ARCHIVE_EXACT')
+      - name: Test extracted CLI
+        working-directory: qa-extracted/Stardew-Retire-Audit
+        run: python -m unittest discover -s tests -v
+      - name: Test extracted web core
+        working-directory: qa-extracted/Stardew-Retire-Audit
+        run: node tests/web_check.cjs
+      - name: Install browser QA dependency
+        if: matrix.python-version == '3.13'
+        working-directory: qa-extracted/Stardew-Retire-Audit
+        run: npm install --no-package-lock --no-audit --no-fund playwright@1.62.1
+      - name: Install standard browser for local fixture test
+        if: matrix.python-version == '3.13'
+        working-directory: qa-extracted/Stardew-Retire-Audit
+        run: npx playwright install chromium
+      - name: Browser fixture workflow
+        if: matrix.python-version == '3.13'
+        working-directory: qa-extracted/Stardew-Retire-Audit
+        run: node tests/browser_ui_check.cjs
