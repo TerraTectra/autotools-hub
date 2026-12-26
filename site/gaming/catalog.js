@@ -26,7 +26,7 @@
     ["Mindustry",["Mindustry"]],["OpenMW",["OpenMW"]],
     ["OpenRA",["OpenRA"]],["OpenRCT2",["OpenRCT2"]],
     ["OpenTTD",["OpenTTD"]],["Project Zomboid",["Project Zomboid","PZ"]],
-    ["Skyrim",["Skyrim"]],["Stardew Valley",["Stardew Valley"]],
+    ["Skyrim",["Skyrim"]],["Simutrans",["Simutrans","Simutrans-Extended"]],["Stardew Valley",["Stardew Valley"]],
     ["Unciv",["Unciv"]],["Vintage Story",["Vintage Story"]],
     ["Wesnoth",["Battle for Wesnoth","Wesnoth","Битва за Веснот"]],["WoW Forever",["WoW Forever","World of Warcraft Forever","Вов Форевер"]]
   ];
