@@ -1,0 +1,40 @@
+name: Shroud Audit exact RC QA
+on:
+  push:
+    branches: [qa/shroud-audit-003]
+    paths: ['qa/shroud-audit-003/**', '.github/workflows/shroud-audit-qa.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ['3.10', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verify and extract exact candidate
+        shell: python
+        run: |
+          import hashlib, zipfile, pathlib
+          p = pathlib.Path('qa/shroud-audit-003/Shroud-Audit-0.0.3-RC.zip')
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == '341226fc9e8ab393a00fec5f9aa94745350cc3a0bd6d3ecf2b8fff08102d48bc'
+          expected = {'README.md','QA.md','LICENSE','shroud_audit.py','test_shroud_audit.py','example-map.txt','example-scenario.json','docs/ru.md','docs/de.md','docs/es.md','docs/zh.md'}
+          with zipfile.ZipFile(p) as z:
+              assert set(z.namelist()) == expected and len(z.namelist()) == 11 and z.testzip() is None
+              z.extractall('qa-extracted')
+          print('RC_ARCHIVE_EXACT')
+      - name: Test extracted CLI
+        working-directory: qa-extracted
+        run: python -m unittest -v
+      - name: Example summary
+        working-directory: qa-extracted
+        run: python shroud_audit.py --format summary example-scenario.json example-map.txt
