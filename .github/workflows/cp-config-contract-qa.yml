@@ -1,0 +1,39 @@
+name: CP Config Contract exact RC QA
+on:
+  push:
+    branches: [qa/cp-config-contract-010]
+    paths: ['qa/cp-config-contract-010/**', '.github/workflows/cp-config-contract-qa.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python-version: ['3.10', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verify and extract exact release candidate
+        shell: python
+        run: |
+          import hashlib, zipfile, pathlib
+          p = pathlib.Path('qa/cp-config-contract-010/CP-Config-Contract-0.1.0-RC1.zip')
+          assert hashlib.sha256(p.read_bytes()).hexdigest() == '1c93701964f4b0c8bfb7edd894c311fff81eaec15f5c3d1517268e3a06130194'
+          with zipfile.ZipFile(p) as z:
+              assert len(z.namelist()) == 12 and z.testzip() is None
+              z.extractall('qa-extracted')
+          print('RC_ARCHIVE_EXACT')
+      - name: Test extracted RC
+        working-directory: qa-extracted/CP-Config-Contract
+        run: python -m unittest -v
+      - name: Check example
+        working-directory: qa-extracted/CP-Config-Contract
+        run: python cp_config_contract.py example/old-content.json example/new-content.json --old-config example/old-config.json --text
