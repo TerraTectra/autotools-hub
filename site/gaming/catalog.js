@@ -7,6 +7,9 @@
   const query = controls.querySelector("#catalog-query");
   const game = controls.querySelector("#catalog-game");
   const clear = controls.querySelector("#catalog-clear");
+  const sort = controls.querySelector("#catalog-sort") || {value:"",addEventListener(){}};
+  const offers = root.querySelector(".offers");
+  if (!query || !game || !clear || !offers) return;
   const status = controls.querySelector("#catalog-status");
   const empty = root.querySelector("#catalog-empty");
   const normalize = s => s.normalize("NFKC").toLowerCase().replace(/ё/g,"е")
@@ -25,7 +28,7 @@
     ["OpenTTD",["OpenTTD"]],["Project Zomboid",["Project Zomboid","PZ"]],
     ["Skyrim",["Skyrim"]],["Stardew Valley",["Stardew Valley"]],
     ["Unciv",["Unciv"]],["Vintage Story",["Vintage Story"]],
-    ["WoW Forever",["WoW Forever","World of Warcraft Forever","Вов Форевер"]]
+    ["Wesnoth",["Battle for Wesnoth","Wesnoth","Битва за Веснот"]],["WoW Forever",["WoW Forever","World of Warcraft Forever","Вов Форевер"]]
   ];
   const entries = cards.map(card => {
     const meta = card.querySelector("h3 + p")?.textContent || "";
@@ -45,7 +48,28 @@
     const option = new Option(label+" ("+count+")",label);
     game.add(option);
   }
+  let appliedSort = "";
+  function restoreFromUrl() {
+    const params = new URL(location.href).searchParams;
+    query.value = (params.get("q") || "").slice(0,160);
+    const requestedGame = params.get("game") || "";
+    const knownGame = [...counts.keys()].find(label => normalize(label) === normalize(requestedGame));
+    game.value = knownGame || "";
+    sort.value = params.get("sort") === "newest" ? "newest" : "";
+  }
+  function updateUrl() {
+    const url = new URL(location.href);
+    const set = (key,value) => value ? url.searchParams.set(key,value) : url.searchParams.delete(key);
+    set("q",query.value.trim()); set("game",game.value); set("sort",sort.value);
+    try { if (url.href !== location.href) history.replaceState(history.state,"",url.href); }
+    catch (_) { /* Filtering still works in restricted/offline contexts. */ }
+  }
   function render() {
+    if (appliedSort !== sort.value) {
+      const arranged = sort.value === "newest" ? [...entries].reverse() : entries;
+      for (const e of arranged) offers.append(e.card);
+      appliedSort = sort.value;
+    }
     const words = normalize(query.value).split(" ").filter(Boolean);
     let visible = 0;
     for (const e of entries) {
@@ -55,12 +79,16 @@
     }
     status.textContent = "Показано "+visible+" из "+entries.length;
     empty.hidden = visible !== 0;
-    clear.disabled = !query.value && !game.value;
+    clear.disabled = !query.value && !game.value && !sort.value;
   }
-  query.addEventListener("input",render);
-  game.addEventListener("change",render);
-  clear.addEventListener("click",()=>{query.value="";game.value="";render();query.focus();});
+  const handleChange = () => { render(); updateUrl(); };
+  query.addEventListener("input",handleChange);
+  game.addEventListener("change",handleChange);
+  sort.addEventListener("change",handleChange);
+  clear.addEventListener("click",()=>{query.value="";game.value="";sort.value="";handleChange();query.focus();});
   controls.addEventListener("submit",event=>event.preventDefault());
+  window.addEventListener("popstate",()=>{restoreFromUrl();render();});
+  restoreFromUrl();
   render();
   controls.hidden = false;
 })();
