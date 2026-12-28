@@ -17,12 +17,103 @@
   <link rel="canonical" href="https://terratectra.github.io/autotools-hub/editor.html">
   <link rel="stylesheet" href="styles.css">
   <!-- TOAST UI Image Editor styles -->
-  <link rel="stylesheet" href="https://uicdn.toast.com/tui-image-editor/latest/tui-image-editor.css">
+  <link rel="stylesheet" href="https://uicdn.toast.com/tui-image-editor/v3.15.3/tui-image-editor.css">
   <!-- PWA manifest -->
   <link rel="manifest" href="manifest.json">
-  <script src="script.js" defer></script>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('editor-file-local');
+  const container = document.getElementById('editor-container');
+  const download = document.getElementById('editor-download');
+  const status = document.getElementById('editor-status');
+  let editor = null;
+  let busy = false;
+  let ready = false;
+  const setReady = value => {
+    ready = value;
+    download.disabled = !value;
+    download.classList.toggle('hidden', !value);
+  };
+  const setBusy = value => { busy = value; input.disabled = value; };
+  const fail = message => {
+    setReady(false);
+    setBusy(false);
+    status.textContent = message;
+  };
+  input.addEventListener('change', () => {
+    if (busy) return;
+    const file = input.files[0];
+    if (!file) return;
+    setReady(false);
+    if (!/^image\/(?:png|jpeg|webp|gif|bmp)$/i.test(file.type) || file.size > 20 * 1024 * 1024) {
+      fail('Выберите PNG, JPEG, WebP, GIF или BMP размером до 20 МБ.');
+      input.value = '';
+      return;
+    }
+    setBusy(true);
+    status.textContent = 'Открываем изображение…';
+    try {
+      if (!globalThis.tui || typeof globalThis.tui.ImageEditor !== 'function') {
+        throw new Error('Editor unavailable');
+      }
+      const reader = new FileReader();
+      reader.onerror = reader.onabort = () => { input.value = ''; fail('Не удалось прочитать изображение.'); };
+      reader.onload = async () => {
+        try {
+          if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
+            throw new Error('Invalid image data');
+          }
+          if (editor) { editor.destroy(); editor = null; }
+          container.replaceChildren();
+          editor = new globalThis.tui.ImageEditor(container, {
+            usageStatistics: false,
+            includeUI: {
+              theme: {},
+              menu: ['crop', 'flip', 'rotate', 'draw', 'shape', 'icon', 'text', 'filter'],
+              initMenu: 'filter',
+              uiSize: { width: '100%', height: '500px' },
+              menuBarPosition: 'bottom'
+            },
+            cssMaxWidth: 700,
+            cssMaxHeight: 500,
+            selectionStyle: { cornerSize: 10, rotatingPointOffset: 70 }
+          });
+          const imageSize = await editor.loadImageFromURL(reader.result, file.name || 'image');
+          if (editor.ui && typeof editor.ui.resizeEditor === 'function') editor.ui.resizeEditor({ imageSize });
+          setReady(true);
+          status.textContent = 'Изображение открыто.';
+          setBusy(false);
+        } catch {
+          fail('Не удалось открыть изображение.');
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      input.value = '';
+      fail('Редактор недоступен. Попробуйте обновить страницу.');
+    }
+  });
+  download.addEventListener('click', () => {
+    if (!ready || busy || !editor) return;
+    try {
+      const data = editor.toDataURL({ format: 'png' });
+      if (typeof data !== 'string' || !data.startsWith('data:image/png;base64,')) throw new Error('Invalid export');
+      const link = document.createElement('a');
+      link.href = data;
+      link.download = 'edited.png';
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); }
+    } catch {
+      status.textContent = 'Не удалось сохранить изображение.';
+    }
+  });
+  setReady(false);
+});
+  </script>
   <!-- TOAST UI Image Editor library -->
-  <script src="https://uicdn.toast.com/tui-image-editor/latest/tui-image-editor.js" defer></script>
+  <script src="https://uicdn.toast.com/tui-image-editor/v3.15.3/tui-image-editor.js" defer></script>
   <!-- Yandex.Metrica counter -->
   <script type="text/javascript" >
     (function(m,e,t,r,i,k,a){
@@ -32,7 +123,7 @@
         k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109814423', 'ym');
 
-    ym(109814423, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    ym(109814423, 'init', {ssr:true, webvisor:false, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/109814423" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrica counter -->
@@ -99,12 +190,13 @@
   <main>
     <div class="hero">
       <h2>Мини‑редактор изображений</h2>
-      <p>Загрузите изображение и используйте встроенные инструменты для обрезки, поворота и применения фильтров. После редактирования вы сможете скачать результат.</p>
+      <p>Выберите растровое изображение до 20 МБ, отредактируйте его и скачайте PNG. Обработка выполняется в браузере; Вебвизор и статистика использования библиотеки отключены. Обычная статистика посещений остаётся включённой.</p>
     </div>
-    <div class="tool-section">
-      <input type="file" id="editor-file" accept="image/*" aria-label="Выберите изображение">
+    <div class="tool-section ym-hide-content">
+      <input type="file" id="editor-file-local" class="ym-disable-keys" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" aria-label="Выберите изображение">
       <div id="editor-container" style="height: 500px; margin-top: 1rem;"></div>
-      <button id="editor-download" class="hidden">Скачать отредактированное изображение</button>
+      <p id="editor-status" role="status" aria-live="polite"></p>
+      <button type="button" id="editor-download" class="hidden" disabled>Скачать отредактированное изображение</button>
     </div>
   </main>
   <footer>
