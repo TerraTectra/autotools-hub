@@ -18,7 +18,36 @@
   <link rel="stylesheet" href="styles.css">
   <!-- PWA manifest -->
   <link rel="manifest" href="manifest.json">
-  <script src="script.js" defer></script>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('b64-input');
+  const output = document.getElementById('b64-out');
+  input.addEventListener('input', () => { output.value = ''; });
+  document.getElementById('b64-encode').addEventListener('click', () => {
+    output.value = '';
+    try {
+      const bytes = new TextEncoder().encode(input.value);
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+      }
+      output.value = btoa(binary);
+    } catch {
+      alert('Не удалось закодировать текст в Base64.');
+    }
+  });
+  document.getElementById('b64-decode').addEventListener('click', () => {
+    output.value = '';
+    try {
+      const binary = atob(input.value);
+      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+      output.value = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      alert('Некорректный Base64 или данные не являются текстом UTF-8.');
+    }
+  });
+});
+  </script>
   <!-- Yandex.Metrica counter -->
   <script type="text/javascript" >
     (function(m,e,t,r,i,k,a){
@@ -28,7 +57,7 @@
         k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109814423', 'ym');
 
-    ym(109814423, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+    ym(109814423, 'init', {ssr:true, webvisor:false, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/109814423" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrica counter -->
@@ -94,15 +123,16 @@
   </nav>
   <main>
     <h2>Base64 конвертер</h2>
-    <div class="card">
+    <p>Обработка текста выполняется в браузере. Вебвизор отключён; обычная статистика посещений остаётся включённой.</p>
+    <div class="card ym-hide-content">
       <label for="b64-input">Текст:</label>
-      <textarea id="b64-input" rows="4" placeholder="Введите текст для кодирования или декодирования"></textarea>
+      <textarea class="ym-disable-keys" id="b64-input" rows="4" placeholder="Введите текст для кодирования или декодирования"></textarea>
       <div>
         <button id="b64-encode">Закодировать</button>
         <button id="b64-decode">Декодировать</button>
       </div>
       <label for="b64-out">Результат:</label>
-      <textarea id="b64-out" rows="4" readonly placeholder="Результат появится здесь"></textarea>
+      <textarea class="ym-disable-keys" id="b64-out" rows="4" readonly placeholder="Результат появится здесь"></textarea>
     </div>
   </main>
   <footer>
