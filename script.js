@@ -1,32 +1,24 @@
-/script.js
+//script.js
   // Script to handle theme toggling, navigation highlighting, metrics and tool functionality
 
-// Increment a metric counter stored in localStorage
+const hubStorage = {
+  getItem(key) { try { return window.localStorage.getItem(key); } catch { return null; } },
+  setItem(key, value) { try { window.localStorage.setItem(key, String(value)); } catch {} }
+};
+
+// Initialize the attribute before custom.js attaches its single theme handler.
+const initialTheme = hubStorage.getItem('theme');
+if (!document.documentElement.getAttribute('data-theme')) {
+  document.documentElement.setAttribute('data-theme', initialTheme === 'light' ? 'light' : 'dark');
+}
+
+// Optional metric counter stored in localStorage
 function incrementMetric(key) {
-  const current = parseInt(localStorage.getItem(key) || '0', 10);
-  localStorage.setItem(key, current + 1);
+  const current = parseInt(hubStorage.getItem(key) || '0', 10);
+  hubStorage.setItem(key, current + 1);
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  // Theme toggle setup
-  const themeToggle = document.getElementById('theme-toggle');
-  if (themeToggle) {
-    const applyTheme = (theme) => {
-      document.documentElement.setAttribute('data-theme', theme);
-      themeToggle.textContent = theme === 'dark' ? '☀' : '🌙';
-    };
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    applyTheme(savedTheme);
-    themeToggle.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-      const next = current === 'dark' ? 'light' : 'dark';
-      applyTheme(next);
-      localStorage.setItem('theme', next);
-      // Count theme toggles
-      incrementMetric('themeToggles');
-    });
-  }
-
   // Highlight current nav link
   const navLinks = document.querySelectorAll('nav a');
   // Determine current page name (default to index.html for root).
@@ -40,20 +32,12 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Increment page view metric based on current page
-  {
-    const pageName = page.replace('.html', '') || 'index';
-    incrementMetric(pageName + 'Views');
-  }
-
-  // Session duration tracking
-  const sessionStart = Date.now();
-  window.addEventListener('beforeunload', () => {
-    const duration = Math.round((Date.now() - sessionStart) / 1000);
-    const durations = JSON.parse(localStorage.getItem('sessionDurations') || '[]');
-    durations.push(duration);
-    localStorage.setItem('sessionDurations', JSON.stringify(durations));
-  });
+  // Only known non-sensitive pages are enabled until their inputs are separately reviewed.
+  const allowedPages = new Set(['color.html','palette.html','convert.html','lorem.html','quote.html','jokes.html','guess.html']);
+  const reviewedJson = page === 'json.html' && document.querySelector('meta[name="tectra-sensitive-mode"][content="local-no-replay"]') !== null &&
+    document.getElementById('json-in')?.classList.contains('ym-disable-keys') &&
+    document.getElementById('json-out')?.classList.contains('ym-disable-keys');
+  if (!allowedPages.has(page) && !reviewedJson) return;
 
   // Image compression functionality
   const imgInput = document.getElementById('img-in');
@@ -125,42 +109,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Password generator functionality
-  const passBtn = document.getElementById('pass-go');
-  if (passBtn) {
-    const passLen = document.getElementById('pass-length');
-    const passUpper = document.getElementById('pass-upper');
-    const passNumber = document.getElementById('pass-number');
-    const passSymbol = document.getElementById('pass-symbol');
-    const passOut = document.getElementById('pass-out');
-        passBtn.addEventListener('click', () => {
-          incrementMetric('passGenerateUses');
-      const length = parseInt(passLen.value) || 8;
-      let chars = 'abcdefghijklmnopqrstuvwxyz';
-      if (passUpper && passUpper.checked) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      if (passNumber && passNumber.checked) chars += '0123456789';
-      if (passSymbol && passSymbol.checked) chars += '!@#$%^&*()_+-=[]{},.<>?/';
-      let result = '';
-      for (let i = 0; i < length; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      passOut.value = result;
-    });
-
-    // Копирование пароля в буфер обмена
-    const passCopy = document.getElementById('pass-copy');
-    if (passCopy) {
-      passCopy.addEventListener('click', () => {
-        if (!passOut.value) { return; }
-        navigator.clipboard.writeText(passOut.value).then(() => {
-          const original = passCopy.textContent;
-          passCopy.textContent = 'Скопировано';
-          setTimeout(() => { passCopy.textContent = original; }, 2000);
-        });
-      });
-    }
-  }
-
   // Color converter functionality
   const colorPicker = document.getElementById('color-picker');
   if (colorPicker) {
@@ -214,50 +162,6 @@ window.addEventListener('DOMContentLoaded', () => {
       const data = enc.encode(text);
       const digest = await crypto.subtle.digest('SHA-256', data);
       hashOut.textContent = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-    });
-  }
-
-  // Donation functionality via MetaMask
-  const walletConnectBtn = document.getElementById('wallet-connect');
-  if (walletConnectBtn) {
-    let currentAccount;
-    const walletArea = document.getElementById('wallet-area');
-    const fromAddrSpan = document.getElementById('from-addr');
-    const recipientInput = document.getElementById('recipient');
-    const donateAmount = document.getElementById('donate-amount');
-    const sendDonateBtn = document.getElementById('send-donate');
-    const txStatus = document.getElementById('tx-status');
-    walletConnectBtn.addEventListener('click', async () => {
-      if (!window.ethereum) { alert('MetaMask не найден'); return; }
-      try {
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-        currentAccount = accounts[0];
-        walletArea.classList.remove('hidden');
-        fromAddrSpan.textContent = currentAccount;
-        if (recipientInput) {
-          recipientInput.value = currentAccount;
-        }
-      } catch (err) {
-        alert('Ошибка подключения: ' + err.message);
-      }
-    });
-    sendDonateBtn.addEventListener('click', async () => {
-      if (!currentAccount) { alert('Сначала подключите кошелек'); return; }
-      const recipient = recipientInput.value || currentAccount;
-      const amount = donateAmount.value;
-      if (!amount) { alert('Введите сумму'); return; }
-      const provider = new ethers.providers.Web3Provider(window.ethereum);
-      const signer = provider.getSigner();
-      try {
-        txStatus.textContent = 'Отправка...';
-        const tx = await signer.sendTransaction({
-          to: recipient,
-          value: ethers.utils.parseEther(amount)
-        });
-        txStatus.textContent = 'Транзакция отправлена: ' + tx.hash;
-      } catch (err) {
-        txStatus.textContent = 'Ошибка: ' + err.message;
-      }
     });
   }
 
@@ -363,11 +267,13 @@ window.addEventListener('DOMContentLoaded', () => {
         swatch.style.backgroundColor = color;
         swatch.textContent = color;
         swatch.title = 'Нажмите, чтобы скопировать';
-        swatch.addEventListener('click', () => {
-          navigator.clipboard.writeText(color);
-          const orig = swatch.textContent;
-          swatch.textContent = 'Скопировано';
-          setTimeout(() => { swatch.textContent = orig; }, 1500);
+        swatch.addEventListener('click', async () => {
+          try {
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') throw new Error('Clipboard unavailable');
+            await navigator.clipboard.writeText(color);
+            swatch.textContent = 'Скопировано';
+            setTimeout(() => { swatch.textContent = color; }, 1500);
+          } catch { alert('Копирование недоступно. HEX-код: ' + color); }
         });
         paletteContainer.appendChild(swatch);
       }
@@ -402,7 +308,8 @@ window.addEventListener('DOMContentLoaded', () => {
     const loremSample =
       'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla facilisi. Vivamus eget mauris eu justo tincidunt tempor. Cras dictum, nibh sed semper feugiat, quam mi egestas mauris, nec convallis tortor felis quis arcu.';
     loremBtn.addEventListener('click', () => {
-      const count = parseInt(loremCount.value) || 1;
+      const count = Number(loremCount.value);
+      if (!Number.isInteger(count) || count < 1 || count > 10) { loremOut.value = ''; alert('Укажите от 1 до 10 абзацев.'); return; }
       let paragraphs = [];
       for (let i = 0; i < count; i++) {
         paragraphs.push(loremSample);
@@ -477,9 +384,8 @@ window.addEventListener('DOMContentLoaded', () => {
         const guessOut = document.getElementById('guess-result');
         const resetBtn = document.getElementById('guess-reset');
         const doGuess = () => {
-          const guess = parseInt(guessInput.value);
-          if (!guess) { alert('Введите число'); return; }
-          if (guess < 1 || guess > 100) {
+          const guess = Number(guessInput.value);
+          if (!Number.isInteger(guess) || guess < 1 || guess > 100) {
             alert('Число должно быть от 1 до 100');
             return;
           }
@@ -559,7 +465,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const loadVotes = () => {
       let votes;
       try {
-        votes = JSON.parse(localStorage.getItem('poll-votes'));
+        votes = JSON.parse(hubStorage.getItem('poll-votes'));
       } catch {
         votes = null;
       }
@@ -605,7 +511,7 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       const votes = loadVotes();
       votes[selected] = (votes[selected] || 0) + 1;
-      localStorage.setItem('poll-votes', JSON.stringify(votes));
+      hubStorage.setItem('poll-votes', JSON.stringify(votes));
       renderVotes();
     });
   }
@@ -681,122 +587,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Metrics toggle and unlocking logic
-  const metricsToggleEl = document.getElementById('metrics-toggle');
-  const metricsLinkEl = document.getElementById('metrics-link');
-  // Elements for the metrics password overlay
-  const overlay = document.getElementById('metrics-overlay');
-  const overlayPwd = document.getElementById('metrics-password');
-  const overlaySubmit = document.getElementById('metrics-submit');
-  const overlayError = document.getElementById('metrics-error');
-  if (metricsToggleEl) {
-    // Reveal the metrics link immediately if metrics were previously unlocked
-    if (localStorage.getItem('metricsUnlocked') === 'true' && metricsLinkEl) {
-      metricsLinkEl.classList.remove('hidden');
-    }
-    metricsToggleEl.addEventListener('click', () => {
-      const unlocked = localStorage.getItem('metricsUnlocked') === 'true';
-      if (!unlocked) {
-        // Show the password overlay if it exists
-        if (overlay) {
-          overlay.classList.remove('hidden');
-          if (overlayPwd) overlayPwd.value = '';
-          if (overlayError) overlayError.classList.add('hidden');
-        } else {
-          // Fallback: use native prompt if overlay missing
-          const pwd = prompt('Введите пароль для доступа к метрикам:');
-          if (pwd === '272829Dr') {
-            localStorage.setItem('metricsUnlocked', 'true');
-            if (metricsLinkEl) metricsLinkEl.classList.remove('hidden');
-          } else if (pwd !== null) {
-            alert('Неверный пароль');
-          }
-        }
-      } else {
-        // If already unlocked, just toggle metrics link visibility
-        if (metricsLinkEl) metricsLinkEl.classList.toggle('hidden');
-      }
-    });
-    // Password overlay submission handler
-    if (overlaySubmit) {
-      overlaySubmit.addEventListener('click', () => {
-        if (overlayPwd && overlayPwd.value === '272829Dr') {
-          // Correct password: unlock metrics and hide overlay
-          localStorage.setItem('metricsUnlocked', 'true');
-          if (overlay) overlay.classList.add('hidden');
-          if (metricsLinkEl) metricsLinkEl.classList.remove('hidden');
-        } else {
-          // Incorrect password: show error
-          if (overlayError) overlayError.classList.remove('hidden');
-        }
-      });
-    }
-    // Close the overlay when clicking outside the modal
-    if (overlay) {
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) {
-          overlay.classList.add('hidden');
-        }
-      });
-    }
-  }
-
-  // Display metrics on metrics page
-  if (page === 'metrics.html') {
-    const pageTable = document.getElementById('page-metrics-table');
-    const toolTable = document.getElementById('tool-metrics-table');
-    const otherList = document.getElementById('other-metrics');
-    if (pageTable && toolTable && otherList) {
-      const keys = Object.keys(localStorage);
-      // Page views
-      keys.filter(k => k.endsWith('Views')).forEach(k => {
-        const tr = document.createElement('tr');
-        const pageName = k.replace('Views', '');
-        const tdName = document.createElement('td');
-        tdName.textContent = pageName;
-        const tdValue = document.createElement('td');
-        tdValue.textContent = localStorage.getItem(k);
-        tr.appendChild(tdName);
-        tr.appendChild(tdValue);
-        pageTable.appendChild(tr);
-      });
-      // Tool uses
-      keys.filter(k => k.endsWith('Uses')).forEach(k => {
-        const tr = document.createElement('tr');
-        const toolName = k.replace('Uses', '');
-        const tdName = document.createElement('td');
-        tdName.textContent = toolName;
-        const tdValue = document.createElement('td');
-        tdValue.textContent = localStorage.getItem(k);
-        tr.appendChild(tdName);
-        tr.appendChild(tdValue);
-        toolTable.appendChild(tr);
-      });
-      // Other metrics: theme toggles, search uses, voice search uses, poll results, average session duration
-      const otherMetrics = [];
-      if (localStorage.getItem('themeToggles')) otherMetrics.push(['Переключения темы', localStorage.getItem('themeToggles')]);
-      if (localStorage.getItem('searchUses')) otherMetrics.push(['Поиски', localStorage.getItem('searchUses')]);
-      if (localStorage.getItem('voiceSearchUses')) otherMetrics.push(['Голосовой поиск', localStorage.getItem('voiceSearchUses')]);
-      const newsVotes = parseInt(localStorage.getItem('poll-news') || '0', 10);
-      const weatherVotes = parseInt(localStorage.getItem('poll-weather') || '0', 10);
-      const currencyVotes = parseInt(localStorage.getItem('poll-currency') || '0', 10);
-      const totalVotes = newsVotes + weatherVotes + currencyVotes;
-      if (totalVotes > 0) {
-        otherMetrics.push(['Голоса - Новости/Погода/Валюты', `${newsVotes}/${weatherVotes}/${currencyVotes}`]);
-      }
-      const durations = JSON.parse(localStorage.getItem('sessionDurations') || '[]');
-      if (durations.length > 0) {
-        const sum = durations.reduce((a, b) => a + b, 0);
-        const avg = Math.round(sum / durations.length);
-        otherMetrics.push(['Средняя продолжительность сессии (с)', avg.toString()]);
-      }
-      otherMetrics.forEach(([name, value]) => {
-        const li = document.createElement('li');
-        li.textContent = `${name}: ${value}`;
-        otherList.appendChild(li);
-      });
-    }
-  }
+  
 });
 // Register service worker for offline caching and PWA support
 if ('serviceWorker' in navigator) {
