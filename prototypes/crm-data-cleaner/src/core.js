@@ -86,8 +86,55 @@ export function mergeRecords(base, incoming) {
   return merged;
 }
 
+// Fail closed before merging when normalized contact links join distinct keys.
+// A connected component is not proof of identity. Never log contact values.
+function assertUnambiguousContacts(records) {
+  const parent = records.map((_, i) => i);
+  const size = records.map(() => 1);
+  const first = new Map();
+  function find(i) {
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]];
+      i = parent[i];
+    }
+    return i;
+  }
+  function union(a, b) {
+    a = find(a); b = find(b);
+    if (a === b) return;
+    if (size[a] < size[b]) [a, b] = [b, a];
+    parent[b] = a; size[a] += size[b];
+  }
+  records.forEach((record, i) => {
+    for (const [kind, value] of [['email', record.email], ['phone', record.phone]]) {
+      if (!value) continue;
+      const key = `${kind}:${value}`;
+      if (first.has(key)) union(i, first.get(key));
+      else first.set(key, i);
+    }
+  });
+  const groups = new Map();
+  records.forEach((record, i) => {
+    const root = find(i);
+    const group = groups.get(root) ?? { rows: 0, email: '', phone: '', ambiguous: false };
+    group.rows += 1;
+    for (const kind of ['email', 'phone']) {
+      if (!record[kind]) continue;
+      if (group[kind] && group[kind] !== record[kind]) group.ambiguous = true;
+      else group[kind] = record[kind];
+    }
+    groups.set(root, group);
+  });
+  const ambiguous = [...groups.values()].filter((group) => group.ambiguous);
+  if (ambiguous.length) {
+    const rows = ambiguous.reduce((count, group) => count + group.rows, 0);
+    throw new Error(`Manual review required: ${ambiguous.length} ambiguous contact group(s), ${rows} input row(s). No new output written. Do not use prior output as this result.`);
+  }
+}
+
 export function cleanRecords(records, options = {}) {
   const normalized = records.map((item) => normalizeRecord(item.record, item.source, options));
+  assertUnambiguousContacts(normalized);
   const output = [];
   const index = new Map();
   let duplicates = 0;
