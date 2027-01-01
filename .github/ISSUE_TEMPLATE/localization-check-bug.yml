@@ -23,14 +23,14 @@ body:
     attributes:
       label: Версия проверщика, браузер и система
       description: Если версия проверщика не видна, напишите об этом.
-      placeholder: "Например: Localization Check 1.1, Edge 141, Windows 11"
+      placeholder: "Например: Localization Check 1.2, Edge, Windows 11"
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: Как повторить ошибку?
-      description: Укажите выбранный режим и последовательность действий.
+      description: Укажите выбранный режим, состояние настройки простых PlaceholderAPI и последовательность действий.
       placeholder: |
         1. Открыть проверщик.
         2. Выбрать режим ...
